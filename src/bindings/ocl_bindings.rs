@@ -2,7 +2,12 @@
 
 use crate::*;
 
-pub const CL_TARGET_OPENCL_VERSION: u32 = 120;
+pub const CL_TARGET_OPENCL_VERSION: u32 = 310;
+pub const CL_VERSION_3_1: u32 = 1;
+pub const CL_VERSION_3_0: u32 = 1;
+pub const CL_VERSION_2_2: u32 = 1;
+pub const CL_VERSION_2_1: u32 = 1;
+pub const CL_VERSION_2_0: u32 = 1;
 pub const CL_VERSION_1_2: u32 = 1;
 pub const CL_VERSION_1_1: u32 = 1;
 pub const CL_VERSION_1_0: u32 = 1;
@@ -71,6 +76,7 @@ pub const CL_M_SQRT1_2_F: f64 = 0.707106781;
 pub const CL_MAXFLOAT: f64 = 340282346638528860000000000000000000000.0;
 pub const CL_HAS_NAMED_VECTOR_FIELDS: u32 = 1;
 pub const CL_HAS_HI_LO_VECTOR_FIELDS: u32 = 1;
+pub const CL_NAME_VERSION_MAX_NAME_SIZE: u32 = 64;
 pub const CL_SUCCESS: u32 = 0;
 pub const CL_DEVICE_NOT_FOUND: i32 = -1;
 pub const CL_DEVICE_NOT_AVAILABLE: i32 = -2;
@@ -130,6 +136,10 @@ pub const CL_INVALID_IMAGE_DESCRIPTOR: i32 = -65;
 pub const CL_INVALID_COMPILER_OPTIONS: i32 = -66;
 pub const CL_INVALID_LINKER_OPTIONS: i32 = -67;
 pub const CL_INVALID_DEVICE_PARTITION_COUNT: i32 = -68;
+pub const CL_INVALID_PIPE_SIZE: i32 = -69;
+pub const CL_INVALID_DEVICE_QUEUE: i32 = -70;
+pub const CL_INVALID_SPEC_ID: i32 = -71;
+pub const CL_MAX_SIZE_RESTRICTION_EXCEEDED: i32 = -72;
 pub const CL_FALSE: u32 = 0;
 pub const CL_TRUE: u32 = 1;
 pub const CL_BLOCKING: u32 = 1;
@@ -139,6 +149,9 @@ pub const CL_PLATFORM_VERSION: u32 = 2305;
 pub const CL_PLATFORM_NAME: u32 = 2306;
 pub const CL_PLATFORM_VENDOR: u32 = 2307;
 pub const CL_PLATFORM_EXTENSIONS: u32 = 2308;
+pub const CL_PLATFORM_HOST_TIMER_RESOLUTION: u32 = 2309;
+pub const CL_PLATFORM_NUMERIC_VERSION: u32 = 2310;
+pub const CL_PLATFORM_EXTENSIONS_WITH_VERSION: u32 = 2311;
 pub const CL_DEVICE_TYPE_DEFAULT: u32 = 1;
 pub const CL_DEVICE_TYPE_CPU: u32 = 2;
 pub const CL_DEVICE_TYPE_GPU: u32 = 4;
@@ -151,6 +164,7 @@ pub const CL_DEVICE_MAX_COMPUTE_UNITS: u32 = 4098;
 pub const CL_DEVICE_MAX_WORK_ITEM_DIMENSIONS: u32 = 4099;
 pub const CL_DEVICE_MAX_WORK_GROUP_SIZE: u32 = 4100;
 pub const CL_DEVICE_MAX_WORK_ITEM_SIZES: u32 = 4101;
+pub const CL_DEVICE_MAX_WORK_GROUP_SIZES: u32 = 4101;
 pub const CL_DEVICE_PREFERRED_VECTOR_WIDTH_CHAR: u32 = 4102;
 pub const CL_DEVICE_PREFERRED_VECTOR_WIDTH_SHORT: u32 = 4103;
 pub const CL_DEVICE_PREFERRED_VECTOR_WIDTH_INT: u32 = 4104;
@@ -188,6 +202,7 @@ pub const CL_DEVICE_AVAILABLE: u32 = 4135;
 pub const CL_DEVICE_COMPILER_AVAILABLE: u32 = 4136;
 pub const CL_DEVICE_EXECUTION_CAPABILITIES: u32 = 4137;
 pub const CL_DEVICE_QUEUE_PROPERTIES: u32 = 4138;
+pub const CL_DEVICE_QUEUE_ON_HOST_PROPERTIES: u32 = 4138;
 pub const CL_DEVICE_NAME: u32 = 4139;
 pub const CL_DEVICE_VENDOR: u32 = 4140;
 pub const CL_DRIVER_VERSION: u32 = 4141;
@@ -218,6 +233,52 @@ pub const CL_DEVICE_PARTITION_TYPE: u32 = 4166;
 pub const CL_DEVICE_REFERENCE_COUNT: u32 = 4167;
 pub const CL_DEVICE_PREFERRED_INTEROP_USER_SYNC: u32 = 4168;
 pub const CL_DEVICE_PRINTF_BUFFER_SIZE: u32 = 4169;
+pub const CL_DEVICE_IMAGE_PITCH_ALIGNMENT: u32 = 4170;
+pub const CL_DEVICE_IMAGE_BASE_ADDRESS_ALIGNMENT: u32 = 4171;
+pub const CL_DEVICE_MAX_READ_WRITE_IMAGE_ARGS: u32 = 4172;
+pub const CL_DEVICE_MAX_GLOBAL_VARIABLE_SIZE: u32 = 4173;
+pub const CL_DEVICE_QUEUE_ON_DEVICE_PROPERTIES: u32 = 4174;
+pub const CL_DEVICE_QUEUE_ON_DEVICE_PREFERRED_SIZE: u32 = 4175;
+pub const CL_DEVICE_QUEUE_ON_DEVICE_MAX_SIZE: u32 = 4176;
+pub const CL_DEVICE_MAX_ON_DEVICE_QUEUES: u32 = 4177;
+pub const CL_DEVICE_MAX_ON_DEVICE_EVENTS: u32 = 4178;
+pub const CL_DEVICE_SVM_CAPABILITIES: u32 = 4179;
+pub const CL_DEVICE_GLOBAL_VARIABLE_PREFERRED_TOTAL_SIZE: u32 = 4180;
+pub const CL_DEVICE_MAX_PIPE_ARGS: u32 = 4181;
+pub const CL_DEVICE_PIPE_MAX_ACTIVE_RESERVATIONS: u32 = 4182;
+pub const CL_DEVICE_PIPE_MAX_PACKET_SIZE: u32 = 4183;
+pub const CL_DEVICE_PREFERRED_PLATFORM_ATOMIC_ALIGNMENT: u32 = 4184;
+pub const CL_DEVICE_PREFERRED_GLOBAL_ATOMIC_ALIGNMENT: u32 = 4185;
+pub const CL_DEVICE_PREFERRED_LOCAL_ATOMIC_ALIGNMENT: u32 = 4186;
+pub const CL_DEVICE_IL_VERSION: u32 = 4187;
+pub const CL_DEVICE_MAX_NUM_SUB_GROUPS: u32 = 4188;
+pub const CL_DEVICE_SUB_GROUP_INDEPENDENT_FORWARD_PROGRESS: u32 = 4189;
+pub const CL_DEVICE_NUMERIC_VERSION: u32 = 4190;
+pub const CL_DEVICE_EXTENSIONS_WITH_VERSION: u32 = 4192;
+pub const CL_DEVICE_ILS_WITH_VERSION: u32 = 4193;
+pub const CL_DEVICE_BUILT_IN_KERNELS_WITH_VERSION: u32 = 4194;
+pub const CL_DEVICE_ATOMIC_MEMORY_CAPABILITIES: u32 = 4195;
+pub const CL_DEVICE_ATOMIC_FENCE_CAPABILITIES: u32 = 4196;
+pub const CL_DEVICE_NON_UNIFORM_WORK_GROUP_SUPPORT: u32 = 4197;
+pub const CL_DEVICE_OPENCL_C_ALL_VERSIONS: u32 = 4198;
+pub const CL_DEVICE_PREFERRED_WORK_GROUP_SIZE_MULTIPLE: u32 = 4199;
+pub const CL_DEVICE_WORK_GROUP_COLLECTIVE_FUNCTIONS_SUPPORT: u32 = 4200;
+pub const CL_DEVICE_GENERIC_ADDRESS_SPACE_SUPPORT: u32 = 4201;
+pub const CL_DEVICE_UUID: u32 = 4202;
+pub const CL_DRIVER_UUID: u32 = 4203;
+pub const CL_DEVICE_LUID_VALID: u32 = 4204;
+pub const CL_DEVICE_LUID: u32 = 4205;
+pub const CL_DEVICE_NODE_MASK: u32 = 4206;
+pub const CL_DEVICE_OPENCL_C_FEATURES: u32 = 4207;
+pub const CL_DEVICE_DEVICE_ENQUEUE_CAPABILITIES: u32 = 4208;
+pub const CL_DEVICE_PIPE_SUPPORT: u32 = 4209;
+pub const CL_DEVICE_LATEST_CONFORMANCE_VERSION_PASSED: u32 = 4210;
+pub const CL_DEVICE_INTEGER_DOT_PRODUCT_CAPABILITIES: u32 = 4211;
+pub const CL_DEVICE_INTEGER_DOT_PRODUCT_ACCELERATION_PROPERTIES_8BIT: u32 = 4212;
+pub const CL_DEVICE_INTEGER_DOT_PRODUCT_ACCELERATION_PROPERTIES_4x8BIT_PACKED: u32 = 4213;
+pub const CL_DEVICE_SPIRV_EXTENDED_INSTRUCTION_SETS: u32 = 4793;
+pub const CL_DEVICE_SPIRV_EXTENSIONS: u32 = 4794;
+pub const CL_DEVICE_SPIRV_CAPABILITIES: u32 = 4795;
 pub const CL_FP_DENORM: u32 = 1;
 pub const CL_FP_INF_NAN: u32 = 2;
 pub const CL_FP_ROUND_TO_NEAREST: u32 = 4;
@@ -235,6 +296,8 @@ pub const CL_EXEC_KERNEL: u32 = 1;
 pub const CL_EXEC_NATIVE_KERNEL: u32 = 2;
 pub const CL_QUEUE_OUT_OF_ORDER_EXEC_MODE_ENABLE: u32 = 1;
 pub const CL_QUEUE_PROFILING_ENABLE: u32 = 2;
+pub const CL_QUEUE_ON_DEVICE: u32 = 4;
+pub const CL_QUEUE_ON_DEVICE_DEFAULT: u32 = 8;
 pub const CL_CONTEXT_REFERENCE_COUNT: u32 = 4224;
 pub const CL_CONTEXT_DEVICES: u32 = 4225;
 pub const CL_CONTEXT_PROPERTIES: u32 = 4226;
@@ -251,10 +314,17 @@ pub const CL_DEVICE_AFFINITY_DOMAIN_L3_CACHE: u32 = 4;
 pub const CL_DEVICE_AFFINITY_DOMAIN_L2_CACHE: u32 = 8;
 pub const CL_DEVICE_AFFINITY_DOMAIN_L1_CACHE: u32 = 16;
 pub const CL_DEVICE_AFFINITY_DOMAIN_NEXT_PARTITIONABLE: u32 = 32;
+pub const CL_DEVICE_SVM_COARSE_GRAIN_BUFFER: u32 = 1;
+pub const CL_DEVICE_SVM_FINE_GRAIN_BUFFER: u32 = 2;
+pub const CL_DEVICE_SVM_FINE_GRAIN_SYSTEM: u32 = 4;
+pub const CL_DEVICE_SVM_ATOMICS: u32 = 8;
 pub const CL_QUEUE_CONTEXT: u32 = 4240;
 pub const CL_QUEUE_DEVICE: u32 = 4241;
 pub const CL_QUEUE_REFERENCE_COUNT: u32 = 4242;
 pub const CL_QUEUE_PROPERTIES: u32 = 4243;
+pub const CL_QUEUE_SIZE: u32 = 4244;
+pub const CL_QUEUE_DEVICE_DEFAULT: u32 = 4245;
+pub const CL_QUEUE_PROPERTIES_ARRAY: u32 = 4248;
 pub const CL_MEM_READ_WRITE: u32 = 1;
 pub const CL_MEM_WRITE_ONLY: u32 = 2;
 pub const CL_MEM_READ_ONLY: u32 = 4;
@@ -264,6 +334,9 @@ pub const CL_MEM_COPY_HOST_PTR: u32 = 32;
 pub const CL_MEM_HOST_WRITE_ONLY: u32 = 128;
 pub const CL_MEM_HOST_READ_ONLY: u32 = 256;
 pub const CL_MEM_HOST_NO_ACCESS: u32 = 512;
+pub const CL_MEM_SVM_FINE_GRAIN_BUFFER: u32 = 1024;
+pub const CL_MEM_SVM_ATOMICS: u32 = 2048;
+pub const CL_MEM_KERNEL_READ_AND_WRITE: u32 = 4096;
 pub const CL_MIGRATE_MEM_OBJECT_HOST: u32 = 1;
 pub const CL_MIGRATE_MEM_OBJECT_CONTENT_UNDEFINED: u32 = 2;
 pub const CL_R: u32 = 4272;
@@ -279,6 +352,12 @@ pub const CL_LUMINANCE: u32 = 4281;
 pub const CL_Rx: u32 = 4282;
 pub const CL_RGx: u32 = 4283;
 pub const CL_RGBx: u32 = 4284;
+pub const CL_DEPTH: u32 = 4285;
+pub const CL_sRGB: u32 = 4287;
+pub const CL_sRGBx: u32 = 4288;
+pub const CL_sRGBA: u32 = 4289;
+pub const CL_sBGRA: u32 = 4290;
+pub const CL_ABGR: u32 = 4291;
 pub const CL_SNORM_INT8: u32 = 4304;
 pub const CL_SNORM_INT16: u32 = 4305;
 pub const CL_UNORM_INT8: u32 = 4306;
@@ -294,6 +373,7 @@ pub const CL_UNSIGNED_INT16: u32 = 4315;
 pub const CL_UNSIGNED_INT32: u32 = 4316;
 pub const CL_HALF_FLOAT: u32 = 4317;
 pub const CL_FLOAT: u32 = 4318;
+pub const CL_UNORM_INT_101010_2: u32 = 4320;
 pub const CL_MEM_OBJECT_BUFFER: u32 = 4336;
 pub const CL_MEM_OBJECT_IMAGE2D: u32 = 4337;
 pub const CL_MEM_OBJECT_IMAGE3D: u32 = 4338;
@@ -301,6 +381,7 @@ pub const CL_MEM_OBJECT_IMAGE2D_ARRAY: u32 = 4339;
 pub const CL_MEM_OBJECT_IMAGE1D: u32 = 4340;
 pub const CL_MEM_OBJECT_IMAGE1D_ARRAY: u32 = 4341;
 pub const CL_MEM_OBJECT_IMAGE1D_BUFFER: u32 = 4342;
+pub const CL_MEM_OBJECT_PIPE: u32 = 4343;
 pub const CL_MEM_TYPE: u32 = 4352;
 pub const CL_MEM_FLAGS: u32 = 4353;
 pub const CL_MEM_SIZE: u32 = 4354;
@@ -310,6 +391,8 @@ pub const CL_MEM_REFERENCE_COUNT: u32 = 4357;
 pub const CL_MEM_CONTEXT: u32 = 4358;
 pub const CL_MEM_ASSOCIATED_MEMOBJECT: u32 = 4359;
 pub const CL_MEM_OFFSET: u32 = 4360;
+pub const CL_MEM_USES_SVM_POINTER: u32 = 4361;
+pub const CL_MEM_PROPERTIES: u32 = 4362;
 pub const CL_IMAGE_FORMAT: u32 = 4368;
 pub const CL_IMAGE_ELEMENT_SIZE: u32 = 4369;
 pub const CL_IMAGE_ROW_PITCH: u32 = 4370;
@@ -321,6 +404,9 @@ pub const CL_IMAGE_ARRAY_SIZE: u32 = 4375;
 pub const CL_IMAGE_BUFFER: u32 = 4376;
 pub const CL_IMAGE_NUM_MIP_LEVELS: u32 = 4377;
 pub const CL_IMAGE_NUM_SAMPLES: u32 = 4378;
+pub const CL_PIPE_PACKET_SIZE: u32 = 4384;
+pub const CL_PIPE_MAX_PACKETS: u32 = 4385;
+pub const CL_PIPE_PROPERTIES: u32 = 4386;
 pub const CL_ADDRESS_NONE: u32 = 4400;
 pub const CL_ADDRESS_CLAMP_TO_EDGE: u32 = 4401;
 pub const CL_ADDRESS_CLAMP: u32 = 4402;
@@ -333,6 +419,10 @@ pub const CL_SAMPLER_CONTEXT: u32 = 4433;
 pub const CL_SAMPLER_NORMALIZED_COORDS: u32 = 4434;
 pub const CL_SAMPLER_ADDRESSING_MODE: u32 = 4435;
 pub const CL_SAMPLER_FILTER_MODE: u32 = 4436;
+pub const CL_SAMPLER_MIP_FILTER_MODE: u32 = 4437;
+pub const CL_SAMPLER_LOD_MIN: u32 = 4438;
+pub const CL_SAMPLER_LOD_MAX: u32 = 4439;
+pub const CL_SAMPLER_PROPERTIES: u32 = 4440;
 pub const CL_MAP_READ: u32 = 1;
 pub const CL_MAP_WRITE: u32 = 2;
 pub const CL_MAP_WRITE_INVALIDATE_REGION: u32 = 4;
@@ -345,10 +435,14 @@ pub const CL_PROGRAM_BINARY_SIZES: u32 = 4453;
 pub const CL_PROGRAM_BINARIES: u32 = 4454;
 pub const CL_PROGRAM_NUM_KERNELS: u32 = 4455;
 pub const CL_PROGRAM_KERNEL_NAMES: u32 = 4456;
+pub const CL_PROGRAM_IL: u32 = 4457;
+pub const CL_PROGRAM_SCOPE_GLOBAL_CTORS_PRESENT: u32 = 4458;
+pub const CL_PROGRAM_SCOPE_GLOBAL_DTORS_PRESENT: u32 = 4459;
 pub const CL_PROGRAM_BUILD_STATUS: u32 = 4481;
 pub const CL_PROGRAM_BUILD_OPTIONS: u32 = 4482;
 pub const CL_PROGRAM_BUILD_LOG: u32 = 4483;
 pub const CL_PROGRAM_BINARY_TYPE: u32 = 4484;
+pub const CL_PROGRAM_BUILD_GLOBAL_VARIABLE_TOTAL_SIZE: u32 = 4485;
 pub const CL_PROGRAM_BINARY_TYPE_NONE: u32 = 0;
 pub const CL_PROGRAM_BINARY_TYPE_COMPILED_OBJECT: u32 = 1;
 pub const CL_PROGRAM_BINARY_TYPE_LIBRARY: u32 = 2;
@@ -380,12 +474,20 @@ pub const CL_KERNEL_ARG_TYPE_NONE: u32 = 0;
 pub const CL_KERNEL_ARG_TYPE_CONST: u32 = 1;
 pub const CL_KERNEL_ARG_TYPE_RESTRICT: u32 = 2;
 pub const CL_KERNEL_ARG_TYPE_VOLATILE: u32 = 4;
+pub const CL_KERNEL_ARG_TYPE_PIPE: u32 = 8;
 pub const CL_KERNEL_WORK_GROUP_SIZE: u32 = 4528;
 pub const CL_KERNEL_COMPILE_WORK_GROUP_SIZE: u32 = 4529;
 pub const CL_KERNEL_LOCAL_MEM_SIZE: u32 = 4530;
 pub const CL_KERNEL_PREFERRED_WORK_GROUP_SIZE_MULTIPLE: u32 = 4531;
 pub const CL_KERNEL_PRIVATE_MEM_SIZE: u32 = 4532;
 pub const CL_KERNEL_GLOBAL_WORK_SIZE: u32 = 4533;
+pub const CL_KERNEL_MAX_SUB_GROUP_SIZE_FOR_NDRANGE: u32 = 8243;
+pub const CL_KERNEL_SUB_GROUP_COUNT_FOR_NDRANGE: u32 = 8244;
+pub const CL_KERNEL_LOCAL_SIZE_FOR_SUB_GROUP_COUNT: u32 = 4536;
+pub const CL_KERNEL_MAX_NUM_SUB_GROUPS: u32 = 4537;
+pub const CL_KERNEL_COMPILE_NUM_SUB_GROUPS: u32 = 4538;
+pub const CL_KERNEL_EXEC_INFO_SVM_PTRS: u32 = 4534;
+pub const CL_KERNEL_EXEC_INFO_SVM_FINE_GRAIN_SYSTEM: u32 = 4535;
 pub const CL_EVENT_COMMAND_QUEUE: u32 = 4560;
 pub const CL_EVENT_COMMAND_TYPE: u32 = 4561;
 pub const CL_EVENT_REFERENCE_COUNT: u32 = 4562;
@@ -416,6 +518,12 @@ pub const CL_COMMAND_BARRIER: u32 = 4613;
 pub const CL_COMMAND_MIGRATE_MEM_OBJECTS: u32 = 4614;
 pub const CL_COMMAND_FILL_BUFFER: u32 = 4615;
 pub const CL_COMMAND_FILL_IMAGE: u32 = 4616;
+pub const CL_COMMAND_SVM_FREE: u32 = 4617;
+pub const CL_COMMAND_SVM_MEMCPY: u32 = 4618;
+pub const CL_COMMAND_SVM_MEMFILL: u32 = 4619;
+pub const CL_COMMAND_SVM_MAP: u32 = 4620;
+pub const CL_COMMAND_SVM_UNMAP: u32 = 4621;
+pub const CL_COMMAND_SVM_MIGRATE_MEM: u32 = 4622;
 pub const CL_COMPLETE: u32 = 0;
 pub const CL_RUNNING: u32 = 1;
 pub const CL_SUBMITTED: u32 = 2;
@@ -425,7 +533,27 @@ pub const CL_PROFILING_COMMAND_QUEUED: u32 = 4736;
 pub const CL_PROFILING_COMMAND_SUBMIT: u32 = 4737;
 pub const CL_PROFILING_COMMAND_START: u32 = 4738;
 pub const CL_PROFILING_COMMAND_END: u32 = 4739;
+pub const CL_PROFILING_COMMAND_COMPLETE: u32 = 4740;
+pub const CL_DEVICE_ATOMIC_ORDER_RELAXED: u32 = 1;
+pub const CL_DEVICE_ATOMIC_ORDER_ACQ_REL: u32 = 2;
+pub const CL_DEVICE_ATOMIC_ORDER_SEQ_CST: u32 = 4;
+pub const CL_DEVICE_ATOMIC_SCOPE_WORK_ITEM: u32 = 8;
+pub const CL_DEVICE_ATOMIC_SCOPE_WORK_GROUP: u32 = 16;
+pub const CL_DEVICE_ATOMIC_SCOPE_DEVICE: u32 = 32;
+pub const CL_DEVICE_ATOMIC_SCOPE_ALL_DEVICES: u32 = 64;
+pub const CL_DEVICE_QUEUE_SUPPORTED: u32 = 1;
+pub const CL_DEVICE_QUEUE_REPLACEABLE_DEFAULT: u32 = 2;
 pub const CL_KHRONOS_VENDOR_ID_CODEPLAY: u32 = 65540;
+pub const CL_VERSION_MAJOR_BITS: u32 = 10;
+pub const CL_VERSION_MINOR_BITS: u32 = 10;
+pub const CL_VERSION_PATCH_BITS: u32 = 12;
+pub const CL_VERSION_MAJOR_MASK: u32 = 1023;
+pub const CL_VERSION_MINOR_MASK: u32 = 1023;
+pub const CL_VERSION_PATCH_MASK: u32 = 4095;
+pub const CL_UUID_SIZE: u32 = 16;
+pub const CL_LUID_SIZE: u32 = 8;
+pub const CL_DEVICE_INTEGER_DOT_PRODUCT_INPUT_4x8BIT_PACKED: u32 = 1;
+pub const CL_DEVICE_INTEGER_DOT_PRODUCT_INPUT_4x8BIT: u32 = 2;
 pub mod dnnl_ocl_interop_memory_kind_t {
     #[doc = " Memory allocation kind."]
     pub type Type = ::std::os::raw::c_uint;
@@ -533,6 +661,20 @@ unsafe extern "C" {
         param_value_size: usize,
         param_value: *mut ::std::os::raw::c_void,
         param_value_size_ret: *mut usize,
+    ) -> cl_int;
+}
+unsafe extern "C" {
+    pub fn clSetDefaultDeviceCommandQueue(
+        context: cl_context,
+        device: cl_device_id,
+        command_queue: cl_command_queue,
+    ) -> cl_int;
+}
+unsafe extern "C" {
+    pub fn clGetDeviceAndHostTimer(
+        device: cl_device_id,
+        device_timestamp: *mut cl_ulong,
+        host_timestamp: *mut cl_ulong,
     ) -> cl_int;
 }
 unsafe extern "C" {
@@ -703,6 +845,17 @@ unsafe extern "C" {
         engine: dnnl_engine_t,
         memory_kind: dnnl_ocl_interop_memory_kind_t::Type,
         handle: *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Creates a memory object with multiple handles.\n\n @param memory Output memory object.\n @param memory_desc Memory descriptor.\n @param engine Engine to use.\n @param memory_kind Memory allocation kind to specify the type of handles.\n @param nhandles Number of handles.\n @param handles Handles of the memory buffers to use as underlying storages.\n     For each element of the @p handles array the following applies:\n     - A USM pointer to the user-allocated buffer. In this case the library\n       doesn't own the buffer. Requires @p memory_kind to be equal to\n       dnnl_ocl_interop_usm.\n     - An OpenCL buffer. In this case the library doesn't own the buffer.\n       Requires @p memory_kind be equal to be equal to dnnl_ocl_interop_buffer.\n     - The DNNL_MEMORY_ALLOCATE special value. Instructs the library to\n       allocate the buffer that corresponds to the memory allocation kind\n       @p memory_kind for the memory object. In this case the library\n       owns the buffer.\n     - The DNNL_MEMORY_NONE specific value. Instructs the library to\n       create memory object without an underlying buffer.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_ocl_interop_memory_create_v2(
+        memory: *mut dnnl_memory_t,
+        memory_desc: const_dnnl_memory_desc_t,
+        engine: dnnl_engine_t,
+        memory_kind: dnnl_ocl_interop_memory_kind_t::Type,
+        nhandles: ::std::os::raw::c_int,
+        handles: *mut *mut ::std::os::raw::c_void,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
