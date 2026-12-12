@@ -43,6 +43,17 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
+    #[doc = " Creates a memory object with multiple handles.\n\n @param memory Output memory object.\n @param memory_desc Memory descriptor.\n @param engine Engine to use.\n @param memory_kind Memory allocation kind to specify the type of handles.\n @param nhandles Number of handles.\n @param handles Handles of the memory buffers to use as underlying storages.\n     For each element of the @p handles array the following applies:\n     - A USM pointer to the user-allocated buffer. In this case the library\n       doesn't own the buffer. Requires @p memory_kind to be equal to\n       dnnl_sycl_interop_usm.\n     - A pointer to SYCL buffer. In this case the library doesn't own the\n       buffer. Requires @p memory_kind be equal to be equal to\n       dnnl_sycl_interop_buffer.\n     - The DNNL_MEMORY_ALLOCATE special value. Instructs the library to\n       allocate the buffer that corresponds to the memory allocation kind\n       @p memory_kind for the memory object. In this case the library\n       owns the buffer.\n     - The DNNL_MEMORY_NONE specific value. Instructs the library to\n       create memory object without an underlying buffer.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_sycl_interop_memory_create_v2(
+        memory: *mut dnnl_memory_t,
+        memory_desc: const_dnnl_memory_desc_t,
+        engine: dnnl_engine_t,
+        memory_kind: dnnl_sycl_interop_memory_kind_t::Type,
+        nhandles: ::std::os::raw::c_int,
+        handles: *mut *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
     #[doc = " Returns the memory allocation kind associated with a memory object.\n\n @param memory Memory to query.\n @param memory_kind Output underlying memory allocation kind of the memory\n     object.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_sycl_interop_memory_get_memory_kind(
         memory: const_dnnl_memory_t,

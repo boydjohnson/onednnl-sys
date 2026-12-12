@@ -8,6 +8,7 @@ pub const DNNL_RUNTIME_THREADPOOL: u32 = 8;
 pub const DNNL_RUNTIME_OCL: u32 = 256;
 pub const DNNL_RUNTIME_SYCL: u32 = 512;
 pub const DNNL_RUNTIME_DPCPP: u32 = 512;
+pub const DNNL_RUNTIME_ZE: u32 = 1024;
 pub const DNNL_VENDOR_NONE: u32 = 0;
 pub const DNNL_VENDOR_INTEL: u32 = 1;
 pub const DNNL_VENDOR_NVIDIA: u32 = 2;
@@ -17,6 +18,7 @@ pub const DNNL_CPU_THREADING_RUNTIME: u32 = 4;
 pub const DNNL_CPU_RUNTIME: u32 = 512;
 pub const DNNL_GPU_RUNTIME: u32 = 512;
 pub const DNNL_GPU_VENDOR: u32 = 1;
+pub const DNNL_EXPERIMENTAL_GROUPED_MEMORY: u32 = 0;
 pub const BUILD_TRAINING: u32 = 1;
 pub const BUILD_INFERENCE: u32 = 0;
 pub const BUILD_PRIMITIVE_ALL: u32 = 1;
@@ -26,6 +28,7 @@ pub const BUILD_CONCAT: u32 = 0;
 pub const BUILD_CONVOLUTION: u32 = 0;
 pub const BUILD_DECONVOLUTION: u32 = 0;
 pub const BUILD_ELTWISE: u32 = 0;
+pub const BUILD_GATED_MLP: u32 = 0;
 pub const BUILD_GROUP_NORMALIZATION: u32 = 0;
 pub const BUILD_INNER_PRODUCT: u32 = 0;
 pub const BUILD_LAYER_NORMALIZATION: u32 = 0;
@@ -47,14 +50,13 @@ pub const BUILD_AVX2: u32 = 0;
 pub const BUILD_AVX512: u32 = 0;
 pub const BUILD_AMX: u32 = 0;
 pub const BUILD_PRIMITIVE_GPU_ISA_ALL: u32 = 1;
-pub const BUILD_GEN9: u32 = 0;
-pub const BUILD_GEN11: u32 = 0;
 pub const BUILD_XELP: u32 = 0;
 pub const BUILD_XEHP: u32 = 0;
 pub const BUILD_XEHPG: u32 = 0;
 pub const BUILD_XEHPC: u32 = 0;
 pub const BUILD_XE2: u32 = 0;
 pub const BUILD_XE3: u32 = 0;
+pub const BUILD_XE3P: u32 = 0;
 pub const BUILD_GEMM_KERNELS_ALL: u32 = 1;
 pub const BUILD_GEMM_KERNELS_NONE: u32 = 0;
 pub const BUILD_GEMM_SSE41: u32 = 0;
@@ -62,8 +64,8 @@ pub const BUILD_GEMM_AVX2: u32 = 0;
 pub const BUILD_GEMM_AVX512: u32 = 0;
 pub const DNNL_MAX_NDIMS: u32 = 12;
 pub const DNNL_VERSION_MAJOR: u32 = 3;
-pub const DNNL_VERSION_MINOR: u32 = 8;
-pub const DNNL_VERSION_PATCH: u32 = 1;
+pub const DNNL_VERSION_MINOR: u32 = 13;
+pub const DNNL_VERSION_PATCH: u32 = 2;
 pub const DNNL_ARG_UNDEF: u32 = 0;
 pub const DNNL_ARG_SRC_0: u32 = 1;
 pub const DNNL_ARG_SRC: u32 = 1;
@@ -128,10 +130,12 @@ pub const DNNL_ARG_DIFF_WEIGHTS_PROJECTION: u32 = 164;
 pub const DNNL_ARG_DIFF_BIAS: u32 = 169;
 pub const DNNL_ARG_DIFF_SCALE: u32 = 255;
 pub const DNNL_ARG_DIFF_SHIFT: u32 = 256;
+pub const DNNL_ARG_ATTR_DROPOUT_OFFSET: u32 = 507;
 pub const DNNL_ARG_ATTR_ROUNDING_SEED: u32 = 508;
 pub const DNNL_ARG_ATTR_DROPOUT_MASK: u32 = 509;
 pub const DNNL_ARG_ATTR_DROPOUT_PROBABILITY: u32 = 510;
 pub const DNNL_ARG_ATTR_DROPOUT_SEED: u32 = 511;
+pub const DNNL_ARG_ATTR_PRECOMPUTED_REDUCTIONS: u32 = 512;
 pub const DNNL_ARG_ATTR_OUTPUT_SCALES: u32 = 513;
 pub const DNNL_ARG_MULTIPLE_SRC: u32 = 1024;
 pub const DNNL_ARG_MULTIPLE_DST: u32 = 2048;
@@ -205,9 +209,11 @@ pub mod dnnl_data_type_t {
     pub const dnnl_e8m0: Type = 13;
     #[doc = " [MX-compliant 4-bit float data type](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf) with 2-bit exponent and 1 bit mantissa."]
     pub const dnnl_f4_e2m1: Type = 14;
-    #[doc = " 4-bit float data type with 3-bit exponent and 0 bit mantissa."]
+    #[doc = " 4-bit float data type with 3-bit exponent and 0 bit mantissa.\n\n @deprecated The f4_e3m0 data type will be removed in a future release."]
     pub const dnnl_f4_e3m0: Type = 15;
-    #[doc = " Parameter to allow internal only data_types without undefined behavior.\n This parameter is chosen to be valid for so long as sizeof(int) >= 2."]
+    #[doc = " 64-bit signed integer"]
+    pub const dnnl_s64: Type = 16;
+    #[doc = " 64-bit signed integer"]
     pub const dnnl_data_type_max: Type = 32767;
 }
 #[doc = " A type to describe tensor dimension."]
@@ -270,6 +276,7 @@ pub mod dnnl_stream_flags_t {
     pub const dnnl_stream_out_of_order: Type = 2;
     #[doc = " Default stream configuration."]
     pub const dnnl_stream_default_flags: Type = 1;
+    pub const dnnl_stream_flags_max: Type = 32767;
 }
 #[doc = " @struct dnnl_stream\n An opaque structure to describe an execution stream."]
 #[repr(C)]
@@ -375,6 +382,12 @@ unsafe extern "C" {
     pub fn dnnl_set_verbose(level: ::std::os::raw::c_int) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
+    #[doc = " Checks if verbose profiling mode is enabled.\n\n @param enabled Output flag set to 1 if any verbose profiling output is\n     enabled and 0 otherwise.\n @returns #dnnl_invalid_arguments/#dnnl::status::invalid_arguments if the\n     @p enabled pointer is NULL, and #dnnl_success/#dnnl::status::success on\n     success."]
+    pub fn dnnl_verbose_profiling_enabled(
+        enabled: *mut ::std::os::raw::c_int,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
     #[doc = " Returns library version information.\n @returns Pointer to a constant structure containing\n  - major: major version number,\n  - minor: minor version number,\n  - patch: patch release number,\n  - hash: git commit hash."]
     pub fn dnnl_version() -> *const dnnl_version_t;
 }
@@ -389,8 +402,24 @@ pub mod dnnl_format_kind_t {
     pub const dnnl_blocked: Type = 2;
     #[doc = " A special format kind that indicates that tensor format is opaque."]
     pub const dnnl_format_kind_opaque: Type = 3;
-    #[doc = " Parameter to allow internal only format kinds without undefined\n behavior. This parameter is chosen to be valid for so long as\n sizeof(int) >= 2."]
+    #[doc = " Format kind for sparse tensors."]
+    pub const dnnl_format_kind_sparse: Type = 4;
+    #[doc = " Format kind for host scalars."]
+    pub const dnnl_format_kind_host_scalar: Type = 5;
+    #[doc = " Format kind for host scalars."]
     pub const dnnl_format_kind_max: Type = 32767;
+}
+pub mod dnnl_sparse_encoding_t {
+    #[doc = " Sparse encodings.\n @sa @ref dev_guide_sparsity"]
+    pub type Type = ::std::os::raw::c_uint;
+    #[doc = " Undefined sparse encoding kind, used for empty memory descriptors."]
+    pub const dnnl_sparse_encoding_undef: Type = 0;
+    #[doc = " Compressed Sparse Row (CSR) encoding."]
+    pub const dnnl_csr: Type = 1;
+    #[doc = " An encoding that is used for an opaque storage schema for\n tensors with unstructured sparsity. A memory descriptor with the\n packed encoding cannot be used to create a memory object. It can\n only be used to create a primitive descriptor to query the\n actual memory descriptor (similar to the format tag `any`)."]
+    pub const dnnl_packed: Type = 2;
+    #[doc = " Coordinate Sparse Encoding (COO)."]
+    pub const dnnl_coo: Type = 3;
 }
 pub mod dnnl_format_tag_t {
     #[doc = " Memory format tag specification.\n\n oneDNN formats describe physical data layout. The physical layout\n is described as a sequence of the dimensions as they are laid out in the\n memory (from the outer-most to the inner-most). Note that this order\n doesn't affect the logical order of the dimensions that is kept in the\n `dims` field of the dnnl_memory_desc_t structure. The logical order of the\n dimensions is specified by the primitive that uses the tensor.\n\n For example, CNN 5D tensor always has its logical dimensions in the order\n `(batch, channels, depth, height, width)`, while the physical layout might be\n `NCDHW` (corresponds to #dnnl_ncdhw format tag) or\n `NDHWC` (corresponds to #dnnl_ndhwc format tag).\n\n ~~~cpp\n int batch = 2, channels = 16, depth = 13, height = 13, width = 13;\n\n int ndims = 5; // 5D tensor\n dnnl_dims_t dims = {batch, channels, depth, height, width};\n dnnl_memory_desc_t data_in_ncdhw;\n dnnl_memory_desc_create_with_tag(\n      &data_in_ncdhw, 5, dims, dnnl_f32, dnnl_ncdhw);\n\n // note that in both cases dims passed are the same\n dnnl_memory_desc_t data_in_ndhwc;\n dnnl_memory_desc_create_with_tag(\n      &data_in_ndhwc, 5, dims, dnnl_f32, dnnl_ndhwc);\n\n dnnl_memory_desc_destroy(data_in_ncdhw);\n dnnl_memory_desc_destroy(data_in_ndhwc);\n ~~~\n\n Memory format tags can be further divided into two categories:\n  - Domain-agnostic names, i.e. names the do not depend on the tensor usage\n    in the specific primitive. These names use letters from `a` to `l` to\n    denote logical dimension from 1 to 12, and form the order in which the\n    dimensions are laid in memory. For instance, #dnnl_ab is used to denote\n    2D tensor where the second logical dimension (aka `b`) is the innermost,\n    i.e. has stride = 1, and the first logical dimension (`a`) laid out in\n    memory with stride equal to the size of second dimension. On the other\n    hand, #dnnl_ba is just transposed version of the same tensor: the\n    first dimension (`a`) becomes the innermost one.\n  - Domain-specific names, i.e. names that make sense only in the context of\n    a certain domain, such as CNN. This names are just aliases to the\n    corresponding domain-agnostic tags and used mostly for the convenience.\n    For example, #dnnl_nc is used to denote 2D CNN activations tensor\n    memory format, where channels are the innermost dimension and batch is an\n    outermost one. Moreover, #dnnl_nc is just an alias to #dnnl_ab,\n    since for oneDNN CNN primitives the logical dimensions of\n    activations tensors come in order: batch, channels, spatial.\n    In other words, batch corresponds to the first logical dimension (`a`),\n    channels correspond to the second one (`b`).\n\n The following domain-specific notation applies to memory format tags:\n  - @c 'n' denotes the mini-batch dimension\n  - @c 'c' denotes a channels dimension\n  - When there are multiple channel dimensions (for example, in convolution\n    weights tensor), @c 'i' and @c 'o' denote dimensions of input and output\n    channels\n  - @c 'd', @c 'h', and @c 'w' denote spatial depth, height, and width\n    respectively\n\n Upper-case letters indicate that the data is laid out in blocks for a\n particular dimension. In such cases, the format name contains both upper-\n and lower-case letters for that dimension with a lower-case letter preceded\n by the block size. For example: #dnnl_nChw8c describes a format where the\n outermost dimension is mini-batch, followed by the channel block number,\n followed by the spatial height and width, and finally followed by 8-element\n channel blocks.\n\n @sa @ref dev_guide_understanding_memory_formats"]
@@ -2091,8 +2120,58 @@ pub mod dnnl_format_tag_t {
     pub const dnnl_aCB24c8b: Type = 848;
     #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
     pub const dnnl_abDC24d8c: Type = 849;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_decbA4a: Type = 850;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_defcbA4a: Type = 851;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_abDC8d8c: Type = 852;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_abDC16d8c: Type = 853;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aCB8c8b: Type = 854;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aCB16c8b: Type = 855;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_BA8b8a: Type = 856;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_BA16b8a: Type = 857;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_AB2a4b: Type = 858;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aCBd4b4c: Type = 859;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aCBde4b4c: Type = 860;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aCBdef4b4c: Type = 861;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_BAc4a4b: Type = 862;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_BAcd4a4b: Type = 863;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_BAcde4a4b: Type = 864;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_BA12b8a: Type = 865;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aCB12c8b: Type = 866;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_abDC12d8c: Type = 867;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_BA4b8a: Type = 868;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aCB4c8b: Type = 869;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_abDC4d8c: Type = 870;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_Abc8a: Type = 871;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_Abc32a: Type = 872;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aBcdef8b: Type = 873;
+    #[doc = " 6D tensor blocked by 2nd dimension with block size 4"]
+    pub const dnnl_aBcdef32b: Type = 874;
     #[doc = " Just a sentinel, not real memory format tag. Must be changed after new\n format tag is added."]
-    pub const dnnl_format_tag_last: Type = 850;
+    pub const dnnl_format_tag_last: Type = 875;
     #[doc = " 1D tensor, an alias to #dnnl_a"]
     pub const dnnl_x: Type = 2;
     #[doc = " 2D CNN activations tensor, an alias to #dnnl_ab"]
@@ -2306,6 +2385,8 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OI8i8o: Type = 693;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_IOw4o4i: Type = 862;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_IOw8o8i: Type = 841;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_IOw16o16i: Type = 222;
@@ -2331,6 +2412,8 @@ pub mod dnnl_format_tag_t {
     pub const dnnl_OIw16o16i: Type = 53;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_Oiw16o: Type = 52;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_Oiw32o: Type = 872;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OIw4i8o4i: Type = 696;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -2365,6 +2448,8 @@ pub mod dnnl_format_tag_t {
     pub const dnnl_OIw4o4i: Type = 55;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_Oiw4o: Type = 58;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_Oiw8o: Type = 871;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OIw8i8o2i: Type = 707;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -2444,6 +2529,8 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_IOhw16i16o: Type = 225;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_IOhw4o4i: Type = 863;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_IOhw8o8i: Type = 842;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_IOhw16o16i: Type = 224;
@@ -2504,6 +2591,8 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_Oihw16o: Type = 73;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_Oihw32o: Type = 76;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OIhw4i8o4i: Type = 698;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OhwI4i8o4i: Type = 819;
@@ -2535,6 +2624,8 @@ pub mod dnnl_format_tag_t {
     pub const dnnl_OIhw4o4i: Type = 89;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_Oihw4o: Type = 82;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_Oihw8o: Type = 74;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OIhw8i8o2i: Type = 708;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -2638,11 +2729,15 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_Oidhw16o: Type = 114;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_Oidhw32o: Type = 115;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OIdhw4i4o: Type = 129;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OIdhw4o4i: Type = 130;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_Oidhw4o: Type = 126;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_Oidhw8o: Type = 138;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OIdhw8i8o2i: Type = 709;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -2706,6 +2801,8 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_OIdhw4o8i8o4i: Type = 153;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_IOdhw4o4i: Type = 864;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_IOdhw8o8i: Type = 843;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_IOdhw16o16i: Type = 229;
@@ -2730,6 +2827,8 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_Goiw4g: Type = 82;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gIOw4o4i: Type = 859;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gIOw8o8i: Type = 839;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gIOw16o16i: Type = 207;
@@ -2741,6 +2840,8 @@ pub mod dnnl_format_tag_t {
     pub const dnnl_gOIw16o16i: Type = 80;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOiw16o: Type = 78;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gOiw32o: Type = 83;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOIw4i16o4i: Type = 92;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -2757,6 +2858,8 @@ pub mod dnnl_format_tag_t {
     pub const dnnl_gOIw4o4i: Type = 97;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOiw4o: Type = 84;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gOiw8o: Type = 102;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOIw8i16o2i: Type = 110;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -2818,6 +2921,8 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gIOhw16i16o: Type = 210;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gIOhw4o4i: Type = 860;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gIOhw8o8i: Type = 840;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gIOhw16o16i: Type = 209;
@@ -2870,6 +2975,8 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOihw16o: Type = 121;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gOihw32o: Type = 127;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOIhw2i8o4i: Type = 125;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOIhw4i16o4i: Type = 134;
@@ -2885,6 +2992,8 @@ pub mod dnnl_format_tag_t {
     pub const dnnl_gOIhw4o4i: Type = 131;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOihw4o: Type = 128;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gOihw8o: Type = 142;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_Goihw8g: Type = 138;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -2946,6 +3055,8 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gIOdhw16i16o: Type = 196;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gIOdhw4o4i: Type = 861;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gIOdhw8o8i: Type = 844;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gIOdhw16o16i: Type = 230;
@@ -3000,11 +3111,15 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOidhw16o: Type = 164;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gOidhw32o: Type = 874;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOIdhw4i4o: Type = 172;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOIdhw4o4i: Type = 173;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOidhw4o: Type = 171;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_gOidhw8o: Type = 873;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_gOIdhw8i16o2i: Type = 178;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -3558,9 +3673,13 @@ pub mod dnnl_format_tag_t {
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_hwioG8g: Type = 539;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_hwioG4g: Type = 850;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_dhwioG16g: Type = 765;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_dhwioG8g: Type = 766;
+    #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
+    pub const dnnl_dhwioG4g: Type = 851;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
     pub const dnnl_NCdhw40n16c: Type = 444;
     #[doc = " 3D CNN activations tensor blocked by channels with block size 8,\n an alias to #dnnl_aBc8b"]
@@ -3717,7 +3836,7 @@ pub mod dnnl_primitive_kind_t {
     pub const dnnl_layer_normalization: Type = 20;
     #[doc = " A group normalization primitive."]
     pub const dnnl_group_normalization: Type = 21;
-    #[doc = " Parameter to allow internal only primitives without undefined behavior.\n This parameter is chosen to be valid for so long as sizeof(int) >= 2."]
+    #[doc = " A group normalization primitive."]
     pub const dnnl_primitive_kind_max: Type = 32767;
 }
 pub mod dnnl_alg_kind_t {
@@ -3868,18 +3987,20 @@ pub mod dnnl_alg_kind_t {
 pub mod dnnl_normalization_flags_t {
     #[doc = " Flags for normalization primitives."]
     pub type Type = ::std::os::raw::c_uint;
-    #[doc = " Use no normalization flags\n\n If specified\n  - on forward training propagation mean and variance are computed and\n    stored as output\n  - on backward propagation compute full derivative wrt data\n  - on backward propagation prop_kind == #dnnl_backward_data has the same\n    behavior as prop_kind == #dnnl_backward"]
+    #[doc = " Use no normalization flags. If specified, the library computes mean and\n variance on forward propagation for training and inference, outputs\n them on forward propagation for training, and computes the respective\n derivatives on backward propagation.\n\n @note\n     Backward propagation of type prop_kind == #dnnl_backward_data has\n     the same behavior as prop_kind == #dnnl_backward."]
     pub const dnnl_normalization_flags_none: Type = 0;
-    #[doc = " Use global statistics\n\n If specified\n  - on forward propagation use mean and variance provided by user (input)\n  - on backward propagation reduces the amount of computations, since\n    mean and variance are considered as constants\n\n  If not specified:\n   - on forward propagation mean and variance are computed and stored as\n     output\n   - on backward propagation compute full derivative wrt data"]
+    #[doc = " Use global statistics. If specified, the library uses mean and\n variance provided by the user as an input on forward propagation and\n does not compute their derivatives on backward propagation. Otherwise,\n the library computes mean and variance on forward propagation for\n training and inference, outputs them on forward propagation for\n training, and computes the respective derivatives on backward\n propagation."]
     pub const dnnl_use_global_stats: Type = 1;
-    #[doc = " Use scale parameter\n\n If specified:\n  - on forward propagation use scale for the normalization results\n  - on backward propagation (for prop_kind == #dnnl_backward) compute\n    diff wrt scale (hence one extra output used)"]
+    #[doc = " Use scale parameter. If specified, the user is expected to pass scale as\n input on forward propagation. On backward propagation of type\n #dnnl_backward, the library computes its derivative."]
     pub const dnnl_use_scale: Type = 2;
-    #[doc = " Use shift parameter\n\n If specified:\n  - on forward propagation use shift (aka bias) for the normalization\n    results\n  - on backward propagation (for prop_kind == #dnnl_backward) compute\n    diff wrt shift (hence one extra output used)"]
+    #[doc = " Use shift parameter. If specified, the user is expected to pass shift as\n input on forward propagation. On backward propagation of type\n #dnnl_backward, the library computes its derivative."]
     pub const dnnl_use_shift: Type = 4;
-    #[doc = " Fuse with ReLU\n\n The flag implies negative slope being 0. On training this is the only\n configuration supported. For inference, to use non-zero negative slope\n consider using @ref dev_guide_attributes_post_ops.\n\n If specified:\n  - on inference this option behaves the same as if the primitive were\n    fused with ReLU using post ops API with zero negative slope.\n  - on training primitive requires workspace (required to be able to\n    perform backward pass)"]
+    #[doc = " Fuse normalization with ReLU. On training, normalization will require\n the workspace to implement backward propagation. On inference, the\n workspace is not required and behavior is the same as when normalization\n is fused with ReLU using the post-ops API.\n\n @note\n     The flag implies negative slope being 0. On training this is the only\n     configuration supported. For inference, to use non-zero negative slope\n     consider using @ref dev_guide_attributes_post_ops."]
     pub const dnnl_fuse_norm_relu: Type = 8;
-    #[doc = " Fuse with Add and then fuse with ReLU\n\n If specified:\n\n  - on forward propagation apply element-wise binary Add operation to\n    to the normalization results with an additional input tensor and then\n    apply ReLU with negative slope being 0.\n  - on training primitive requires workspace (required to be able to\n    perform backward pass).\n  - on backward propagation save the result of backward ReLU operation\n    with input tensor and workspace from forward pass to extra output\n    tensor and then perform backward normalization."]
+    #[doc = " Fuse normalization with an elementwise binary Add operation\n followed by ReLU.\n During training, normalization will require a workspace to implement\n backward propagation. For inference, the workspace is not needed.\n On forward propagation, an elementwise binary Add operation is applied\n to the normalization results with an additional input tensor, followed\n by ReLU with a negative slope of 0.\n On backward propagation, the result of the backward ReLU operation\n with the input tensor and workspace from the forward pass is saved\n to an extra output tensor, and backward normalization is performed."]
     pub const dnnl_fuse_norm_add_relu: Type = 16;
+    #[doc = " Use Root Mean Square (RMS) Normalization. In forward propagation,\n the mean is considered zero, and RMS norm is used instead of variance\n for scaling. Only the RMS norm is output during forward propagation for\n training. In backward propagation, the library calculates the derivative\n with respect to the RMS norm only, assuming the mean is zero.\n\n @note\n     When used with #dnnl_use_global_stats,\n     only RMS norm is required to be provided as input."]
+    pub const dnnl_rms_norm: Type = 32;
 }
 #[doc = " @cond DO_NOT_DOCUMENT_THIS\n Hex representation for a **special** quiet NAN (!= NAN from math.h)"]
 #[repr(C)]
@@ -3968,6 +4089,18 @@ pub mod dnnl_rounding_mode_t {
     #[doc = " stochastic rounding mode where a random bias is added to the\n trailing mantissa bits before conversion."]
     pub const dnnl_rounding_mode_stochastic: Type = 1;
 }
+pub mod dnnl_quantization_mode_t {
+    #[doc = " Quantization kind"]
+    pub type Type = ::std::os::raw::c_uint;
+    #[doc = " used for unspecified quantization kind"]
+    pub const dnnl_quantization_mode_undef: Type = 0;
+    #[doc = " static quantization mode: quantization parameter is computed\n ahead of time with scale applied after zero-point (\\f$x_{f32}\n = scale * (x_{quant} - zp)\\f$) and passed to oneDNN as an\n input."]
+    pub const dnnl_quantization_mode_static_sazp: Type = 1;
+    #[doc = " dynamic quantization mode following OCP MX spec: quantization\n parameter is computed by oneDNN following the OCP MX spec\n formula and written as an output."]
+    pub const dnnl_quantization_mode_dynamic_mx: Type = 2;
+    #[doc = " dynamic quantization mode where quantization parameter is computed by\n oneDNN as \\f$scale\\_dt(amax(X) / max(dst\\_dt))\\f$ in `f32` then\n converted to a scale type and written as an output."]
+    pub const dnnl_quantization_mode_dynamic_fp: Type = 3;
+}
 #[doc = " @struct dnnl_primitive_attr\n @brief An opaque structure for primitive descriptor attributes.\n\n Attributes may contain:\n  - output scales (to scale the result prior to storing it to the memory)"]
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -4017,7 +4150,7 @@ const _: () = {
         [::std::mem::offset_of!(dnnl_exec_arg_t, memory) - 8usize];
 };
 pub mod dnnl_query_t {
-    #[doc = " Primitive descriptor query specification\n\n For generic function dnnl_primitive_desc_query(), the type of result must\n agree with the queried argument. The correspondence table:\n\n Query kind                      | Type of query result\n --------------------------------|-----------------------------\n dnnl_query_*_engine             | #dnnl_engine_t *\n #dnnl_query_primitive_kind      | #dnnl_primitive_kind_t *\n dnnl_query_*_s32                | int *\n dnnl_query_*_s64                | #dnnl_dim_t * (same as int64_t *)\n dnnl_query_*_f32                | float *\n dnnl_query_*_f64                | double *\n dnnl_query_*_str                | const char **\n dnnl_query_*_md                 | #const_dnnl_memory_desc_t *\n dnnl_query_*_pd                 | #const_dnnl_primitive_desc_t *\n dnnl_query_cache_blob_id        | const uint8_t **\n dnnl_query_strides              | const #dnnl_dims_t **\n dnnl_query_dilations            | const #dnnl_dims_t **\n dnnl_query_padding_l            | const #dnnl_dims_t **\n dnnl_query_padding_r            | const #dnnl_dims_t **\n dnnl_query_flags                | unsigned *\n dnnl_query_alg_kind             | #dnnl_alg_kind_t *\n dnnl_query_factors              | const float **\n dnnl_query_cell_kind            | #dnnl_alg_kind_t *\n dnnl_query_direction            | #dnnl_rnn_direction_t *\n dnnl_query_activation_kind      | #dnnl_alg_kind_t *\n dnnl_query_kernel               | const #dnnl_dims_t **\n dnnl_query_dims                 | const #dnnl_dims_t **\n dnnl_query_data_type            | #dnnl_data_type_t *\n dnnl_query_padded_dims          | const #dnnl_dims_t **\n dnnl_query_padded_offsets       | const #dnnl_dims_t **\n dnnl_query_format_kind          | #dnnl_format_kind_t *\n dnnl_query_inner_blks           | const #dnnl_dims_t **\n dnnl_query_inner_idxs           | const #dnnl_dims_t **\n dnnl_query_sparse_encoding      | #dnnl_sparse_encoding_t *\n\n @note\n     Rule of thumb: all opaque types and structures are returned by\n     reference. All numbers are returned by value.\n\n @warning\n     All returned references point to constant objects and are valid only\n     during the lifetime of the queried primitive descriptor. Returned objects\n     must not be destroyed by the user. If you need to keep the object longer\n     than the lifetime of the queried primitive descriptor, use\n     dnnl_primitive_desc_clone() to make a copy."]
+    #[doc = " Primitive descriptor query specification\n\n For generic function dnnl_primitive_desc_query(), the type of result must\n agree with the queried argument. The correspondence table:\n\n Query kind                      | Type of query result\n --------------------------------|-----------------------------\n dnnl_query_*_engine             | `#dnnl_engine_t *`\n #dnnl_query_primitive_kind      | `#dnnl_primitive_kind_t *`\n dnnl_query_*_s32                | `int *`\n dnnl_query_*_s64                | `#dnnl_dim_t *` (same as `int64_t *`)\n dnnl_query_*_f32                | `float *`\n dnnl_query_*_f64                | `double *`\n dnnl_query_*_str                | `const char **`\n dnnl_query_*_md                 | `#const_dnnl_memory_desc_t *`\n dnnl_query_*_pd                 | `#const_dnnl_primitive_desc_t *`\n dnnl_query_cache_blob_id        | `const uint8_t **`\n dnnl_query_strides              | `const #dnnl_dims_t **`\n dnnl_query_dilations            | `const #dnnl_dims_t **`\n dnnl_query_padding_l            | `const #dnnl_dims_t **`\n dnnl_query_padding_r            | `const #dnnl_dims_t **`\n dnnl_query_flags                | `unsigned *`\n dnnl_query_alg_kind             | `#dnnl_alg_kind_t *`\n dnnl_query_factors              | `const float **`\n dnnl_query_cell_kind            | `#dnnl_alg_kind_t *`\n dnnl_query_direction            | `#dnnl_rnn_direction_t *`\n dnnl_query_activation_kind      | `#dnnl_alg_kind_t *`\n dnnl_query_kernel               | `const #dnnl_dims_t **`\n dnnl_query_dims                 | `const #dnnl_dims_t **`\n dnnl_query_data_type            | `#dnnl_data_type_t *`\n dnnl_query_padded_dims          | `const #dnnl_dims_t **`\n dnnl_query_padded_offsets       | `const #dnnl_dims_t **`\n dnnl_query_format_kind          | `#dnnl_format_kind_t *`\n dnnl_query_inner_blks           | `const #dnnl_dims_t **`\n dnnl_query_inner_idxs           | `const #dnnl_dims_t **`\n dnnl_query_sparse_encoding      | `#dnnl_sparse_encoding_t *`\n\n @note\n     Rule of thumb: all opaque types and structures are returned by\n     reference. All numbers are returned by value.\n\n @warning\n     All returned references point to constant objects and are valid only\n     during the lifetime of the queried primitive descriptor. Returned objects\n     must not be destroyed by the user. If you need to keep the object longer\n     than the lifetime of the queried primitive descriptor, use\n     dnnl_primitive_desc_clone() to make a copy."]
     pub type Type = ::std::os::raw::c_uint;
     #[doc = "< no query"]
     pub const dnnl_query_undef: Type = 0;
@@ -4125,6 +4258,12 @@ pub mod dnnl_query_t {
     pub const dnnl_query_inner_blks: Type = 264;
     #[doc = "< vector of logical indices of the blocks"]
     pub const dnnl_query_inner_idxs: Type = 265;
+    #[doc = "< Sparse encoding"]
+    pub const dnnl_query_sparse_encoding: Type = 266;
+    #[doc = "< Number of non-zero entries"]
+    pub const dnnl_query_nnz_s64: Type = 267;
+    #[doc = "< Number of buffers required for a memory descriptor"]
+    pub const dnnl_query_num_handles_s32: Type = 268;
     pub const dnnl_query_max: Type = 32767;
 }
 pub mod dnnl_cpu_isa_t {
@@ -4160,6 +4299,14 @@ pub mod dnnl_cpu_isa_t {
     pub const dnnl_cpu_isa_avx10_1_512_amx_fp16: Type = 8175;
     #[doc = " @copydoc dnnl_cpu_isa_avx10_1_512_amx_fp16"]
     pub const dnnl_cpu_isa_avx512_core_amx_fp16: Type = 8175;
+    #[doc = " Intel AVX10.2\n for Intel Xeon Scalable processor family\n and Intel Core processor family"]
+    pub const dnnl_cpu_isa_avx10_2: Type = 131583;
+    #[doc = " @copydoc dnnl_cpu_isa_avx10_2"]
+    pub const dnnl_cpu_isa_avx10_2_512: Type = 131583;
+    #[doc = " Intel AVX10.2\n Intel AMX with 8-bit integer, bfloat16, float16, float8 support"]
+    pub const dnnl_cpu_isa_avx10_2_amx_2: Type = 143359;
+    #[doc = " @copydoc dnnl_cpu_isa_avx10_2_amx_2"]
+    pub const dnnl_cpu_isa_avx10_2_512_amx_2: Type = 143359;
 }
 pub mod dnnl_cpu_isa_hints_t {
     #[doc = " CPU ISA hints flags"]
@@ -4280,17 +4427,37 @@ unsafe extern "C" {
     pub fn dnnl_primitive_attr_destroy(attr: dnnl_primitive_attr_t) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
-    #[doc = " Returns probability for output dropout primitive attribute.\n\n @param attr Primitive attributes.\n @param dropout_desc Output dropout memory descriptor\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    #[doc = " Gets dropout primitive attribute.\n\n @param attr Primitive attributes.\n @param mask_desc Output memory descriptor for dropout masks. If a default\n     memory descriptor is returned, the mask values will not be written to\n     the output memory buffer during the primitive execution.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_primitive_attr_get_dropout(
         attr: const_dnnl_primitive_attr_t,
-        dropout_desc: *mut const_dnnl_memory_desc_t,
+        mask_desc: *mut const_dnnl_memory_desc_t,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
-    #[doc = " Sets probability for output dropout primitive attribute.\n\n @param attr Primitive attributes.\n @param dropout_desc Output dropout memory descriptor\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    #[doc = " Sets dropout primitive attribute.\n\n @param attr Primitive attributes.\n @param mask_desc Memory descriptor for dropout masks. If a default memory\n     descriptor is passed, the mask values will not be written to the output\n     memory buffer during the primitive execution.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_primitive_attr_set_dropout(
         attr: dnnl_primitive_attr_t,
-        dropout_desc: const_dnnl_memory_desc_t,
+        mask_desc: const_dnnl_memory_desc_t,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Gets dropout primitive attribute parameters.\n\n @param attr Primitive attributes.\n @param mask_desc Output memory descriptor for dropout masks. If a default\n     memory descriptor is returned, the mask values will not be written to\n     the output memory buffer during the primitive execution.\n @param seed_dt Output datatype for seed argument.\n @param use_offset Output boolean. If true, an offset argument must be passed\n     at the execution and will be used in random number generation.\n @param use_host_scalars Output boolean. If true, probability, seed and\n     offset arguments are passed as host_scalar memory objects.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_primitive_attr_get_dropout_v2(
+        attr: const_dnnl_primitive_attr_t,
+        mask_desc: *mut const_dnnl_memory_desc_t,
+        seed_dt: *mut dnnl_data_type_t::Type,
+        use_offset: *mut ::std::os::raw::c_int,
+        use_host_scalars: *mut ::std::os::raw::c_int,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Sets dropout primitive attribute parameters.\n\n @param attr Primitive attributes.\n @param mask_desc Memory descriptor for dropout masks. If a default memory\n     descriptor is passed, the mask values will not be written to the output\n     memory buffer during the primitive execution.\n @param seed_dt Datatype for seed argument.\n @param use_offset If true, an offset argument must be passed at the\n     execution and will be used in random number generation.\n @param use_host_scalars If true, probability, seed and offset arguments are\n     passed as host_scalar memory objects.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_primitive_attr_set_dropout_v2(
+        attr: dnnl_primitive_attr_t,
+        mask_desc: const_dnnl_memory_desc_t,
+        seed_dt: dnnl_data_type_t::Type,
+        use_offset: ::std::os::raw::c_int,
+        use_host_scalars: ::std::os::raw::c_int,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -4374,18 +4541,43 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
-    #[doc = " Sets primitive attributes scaling factors for primitive operations for a\n given memory argument. The scaling factors must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_SCALES | arg.\n\n @sa dnnl_primitive_attr_set_scales\n\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Scaling factors correspondence mask that defines the\n     correspondence between the tensor dimensions and the @p scales array.\n     The set i-th bit indicates that a dedicated scaling factor is used for\n     each index along that dimension. Set the mask to 0 to use a common\n     scaling factor for the whole output tensor.\n @param ndims Number of group dimensions.\n @param group_dims Scaling factors correspondence groups that define the\n     correspondence between the tensor dimensions and the scales array.\n     The group dimensions should only be provided for each logical dimension\n     that has correspondence mask @p mask set.\n @param data_type Scaling factors data_type.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    #[doc = " Sets primitive attributes scaling factors for primitive operations for a\n given memory argument. The scaling factors must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_SCALES | arg.\n\n @sa dnnl_primitive_attr_set_scales\n\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Scaling factors correspondence mask that defines the\n     correspondence between the tensor dimensions and the @p scales array.\n     The set i-th bit indicates that a dedicated scaling factor is used for\n     each index along that dimension. Set the mask to 0 to use a common\n     scaling factor for the whole output tensor.\n @param group_ndims Number of group dimensions. Must be 0 or 2.\n @param group_dims Block sizes for the last two tensor dimensions:\n     `{G0, G1}` where `G0` subdivides the second-to-last tensor dimension\n     and `G1` subdivides the last. The corresponding mask bits must\n     be set. Use `1` for no sub-blocking.\n     NULL when @p group_ndims is 0.\n @param data_type Scaling factors data_type.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_primitive_attr_set_scales(
+        attr: dnnl_primitive_attr_t,
+        arg: ::std::os::raw::c_int,
+        mask: ::std::os::raw::c_int,
+        group_ndims: ::std::os::raw::c_int,
+        group_dims: *const dnnl_dim_t,
+        data_type: dnnl_data_type_t::Type,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Sets primitive attributes scaling factors for primitive operations for a\n given memory argument. The scaling factors must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_SCALES | arg.\n If `is_on_host` is true, sets a single host-side scalar scaling factor\n for the specified memory argument. In this case, the scaling factor must\n be provided as a host scalar memory object at execution time with index\n #DNNL_ARG_ATTR_SCALES | arg.\n\n @sa dnnl_primitive_attr_set_scales\n\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Scaling factors correspondence mask that defines the\n     correspondence between the tensor dimensions and the @p scales array.\n     The set i-th bit indicates that a dedicated scaling factor is used for\n     each index along that dimension. Set the mask to 0 to use a common\n     scaling factor for the whole output tensor.\n @param ndims Number of group dimensions. Must be 0 or 2.\n @param group_dims Block sizes for the last two tensor dimensions:\n     `{G0, G1}` where `G0` subdivides the second-to-last tensor dimension\n     and `G1` subdivides the last. The corresponding mask bits must\n     be set. Use `1` for no sub-blocking.\n     NULL when @p ndims is 0.\n @param data_type Scaling factors data_type.\n @param is_on_host Indicates whether the scaling factor is a host-side scalar.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_primitive_attr_set_scales_v2(
         attr: dnnl_primitive_attr_t,
         arg: ::std::os::raw::c_int,
         mask: ::std::os::raw::c_int,
         ndims: ::std::os::raw::c_int,
         group_dims: *const dnnl_dim_t,
         data_type: dnnl_data_type_t::Type,
+        is_on_host: ::std::os::raw::c_int,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
-    #[doc = " Sets primitive attributes zero points for primitive operations for a given\n memory argument. The zero points must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_ZERO_POINTS | arg.\n\n @sa dnnl_primitive_attr_set_zero_points_mask\n\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Zero point correspondence mask that defines the\n     correspondence between the tensor dimensions and the @p\n     zero_points array. The set i-th bit indicates that a dedicated\n     zero point is used for each index along that dimension. Set the\n     mask to 0 to use a common zero point for the whole output tensor.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    #[doc = " Sets primitive attributes scaling factors for primitive operations for a\n given memory argument. The scaling factors must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_SCALES | arg.\n @sa dnnl_primitive_attr_set_scales\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Scaling factors correspondence mask that defines the\n     correspondence between the tensor dimensions and the @p scales array.\n     The set i-th bit indicates that a dedicated scaling factor is used for\n     each index along that dimension. Set the mask to 0 to use a common\n     scaling factor for the whole tensor.\n @param ndims Number of group dimensions. Must be 0 or 2.\n @param group_dims Block sizes for the last two tensor dimensions:\n     `{G0, G1}` where `G0` subdivides the second-to-last tensor dimension\n     and `G1` subdivides the last. The corresponding mask bits must\n     be set. Use `1` for no sub-blocking.\n     NULL when @p ndims is 0.\n @param data_type Scaling factors data_type.\n @param is_on_host Indicates whether the scale is a host-side scalar.\n @param qmode Quantization mode, can be #dnnl_quantization_mode_static_sazp\n     or #dnnl_quantization_mode_dynamic_mx\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_primitive_attr_set_scales_v3(
+        attr: dnnl_primitive_attr_t,
+        arg: ::std::os::raw::c_int,
+        mask: ::std::os::raw::c_int,
+        ndims: ::std::os::raw::c_int,
+        group_dims: *const dnnl_dim_t,
+        data_type: dnnl_data_type_t::Type,
+        is_on_host: ::std::os::raw::c_int,
+        qmode: dnnl_quantization_mode_t::Type,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Sets primitive attributes zero points for primitive operations for a given\n memory argument. The zero points must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_ZERO_POINTS | arg.\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Zero point correspondence mask that defines the\n     correspondence between the tensor dimensions and the @p\n     zero_points array. The set i-th bit indicates that a dedicated\n     zero point is used for each index along that dimension. Set the\n     mask to 0 to use a common zero point for the whole output tensor.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_primitive_attr_set_zero_points_mask(
         attr: dnnl_primitive_attr_t,
         arg: ::std::os::raw::c_int,
@@ -4393,14 +4585,37 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
-    #[doc = " Sets primitive attributes zero points for primitive operations for a given\n memory argument. The zero points must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_ZERO_POINTS | arg.\n\n @sa dnnl_primitive_attr_set_zero_points\n\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Zero point correspondence mask that defines the\n     correspondence between the tensor dimensions and the @p\n     zero_points array. The set i-th bit indicates that a dedicated\n     zero point is used for each index along that dimension. Set the\n     mask to 0 to use a common zero point for the whole output tensor.\n @param ndims Number of group dimensions.\n @param group_dims Zero point factors correspondence groups that define the\n     correspondence between the tensor dimensions and the zero_points array.\n     The group dimensions should be only provided for each logical dimension\n     that has the bit set correspondence mask @p mask set.\n @param data_type Zero points factors data_type.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    #[doc = " Sets primitive attributes zero points for primitive operations for a given\n memory argument. The zero points must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_ZERO_POINTS | arg.\n\n @sa dnnl_primitive_attr_set_zero_points\n\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Zero point correspondence mask that defines the\n     correspondence between the tensor dimensions and the\n     zero points array. The set i-th bit indicates that a dedicated\n     zero point is used for each index along that dimension. Set the\n     mask to 0 to use a common zero point for the whole output tensor.\n @param group_ndims Number of group dimensions. Must be 0 or 2.\n @param group_dims Block sizes for the last two tensor dimensions:\n     `{G0, G1}` where `G0` subdivides the second-to-last tensor dimension\n     and `G1` subdivides the last. The corresponding mask bits must\n     be set. Use `1` for no sub-blocking.\n     NULL when @p group_ndims is 0.\n @param data_type Zero points factors data_type.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_primitive_attr_set_zero_points(
+        attr: dnnl_primitive_attr_t,
+        arg: ::std::os::raw::c_int,
+        mask: ::std::os::raw::c_int,
+        group_ndims: ::std::os::raw::c_int,
+        group_dims: *const dnnl_dim_t,
+        data_type: dnnl_data_type_t::Type,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Sets primitive attributes precomputed reductions for primitive operations\n for a given memory argument. The precomputed reductions must be passed at\n execution time as an argument with index\n #DNNL_ARG_ATTR_PRECOMPUTED_REDUCTIONS | arg.\n\n @sa dnnl_primitive_attr_set_precomputed_reductions\n\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Precomputed reductions correspondence mask that defines the\n     correspondence between the tensor dimensions and the precomputed\n     reductions array. The set i-th bit indicates that a dedicated\n     precomputed reductions is used for each index along that dimension.\n @param group_ndims Number of group dimensions. Must be 0 or 2.\n @param group_dims Block sizes for the last two tensor dimensions:\n     `{G0, G1}` where `G0` subdivides the second-to-last tensor dimension\n     and `G1` subdivides the last. The corresponding mask bits must\n     be set. Use `1` for no sub-blocking.\n     NULL when @p group_ndims is 0.\n @param data_type Precomputed reduction factors data_type.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_primitive_attr_set_precomputed_reductions(
+        attr: dnnl_primitive_attr_t,
+        arg: ::std::os::raw::c_int,
+        mask: ::std::os::raw::c_int,
+        group_ndims: ::std::os::raw::c_int,
+        group_dims: *const dnnl_dim_t,
+        data_type: dnnl_data_type_t::Type,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Sets primitive attributes zero points for primitive operations for a given\n memory argument. The zero points must be passed at execution time\n as an argument with index #DNNL_ARG_ATTR_ZERO_POINTS | arg.\n If `is_on_host` is true, sets a single host-side scalar zero point\n for the specified memory argument. In this case, the zero point must\n be provided as a host scalar memory object at execution time with index\n #DNNL_ARG_ATTR_ZERO_POINTS | arg.\n\n @sa dnnl_primitive_attr_set_zero_points\n\n @param attr Primitive attributes.\n @param arg Parameter argument index as passed to the\n     dnnl_primitive_execute() call.\n @param mask Zero point correspondence mask that defines the\n     correspondence between the tensor dimensions and the @p\n     zero_points array. The set i-th bit indicates that a dedicated\n     zero point is used for each index along that dimension. Set the\n     mask to 0 to use a common zero point for the whole output tensor.\n @param ndims Number of group dimensions. Must be 0 or 2.\n @param group_dims Block sizes for the last two tensor dimensions:\n     `{G0, G1}` where `G0` subdivides the second-to-last tensor dimension\n     and `G1` subdivides the last. The corresponding mask bits must\n     be set. Use `1` for no sub-blocking.\n     NULL when @p ndims is 0.\n @param data_type Zero points factors data_type.\n @param is_on_host Indicates whether the zero point is a host-side scalar.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_primitive_attr_set_zero_points_v2(
         attr: dnnl_primitive_attr_t,
         arg: ::std::os::raw::c_int,
         mask: ::std::os::raw::c_int,
         ndims: ::std::os::raw::c_int,
         group_dims: *const dnnl_dim_t,
         data_type: dnnl_data_type_t::Type,
+        is_on_host: ::std::os::raw::c_int,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -4523,11 +4738,20 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
-    #[doc = " Appends a binary post-op.\n\n The kind of this post operation is #dnnl_binary.\n\n In the simplest case when the binary is the only post operation, the\n computations would be:\n\n     dst[:] <- binary_op (dst[:], another_input[:])\n\n where binary_op is configured with the given parameters. binary_op supports\n broadcast semantics for a second operand.\n\n @param post_ops Post-ops.\n @param alg_kind Binary algorithm for the post-op.\n @param src1_desc Memory descriptor of a second operand.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    #[doc = " Appends a binary post-op.\n\n This post operation is categorized as #dnnl_binary.\n\n In the simplest case when the binary is the only post operation, the\n computations would be:\n\n     dst[:] <- binary_op (dst[:], another_input[:])\n\n where binary_op is configured with the given parameters. binary_op supports\n broadcast semantics for a second operand.\n\n @param post_ops Post-ops.\n @param alg_kind Binary algorithm for the post-op.\n @param src1_desc Memory descriptor of a second operand.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_post_ops_append_binary(
         post_ops: dnnl_post_ops_t,
         alg_kind: dnnl_alg_kind_t::Type,
         src1_desc: const_dnnl_memory_desc_t,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_post_ops_append_binary_v2(
+        post_ops: dnnl_post_ops_t,
+        alg_kind: dnnl_alg_kind_t::Type,
+        src1_desc: const_dnnl_memory_desc_t,
+        src2_desc: const_dnnl_memory_desc_t,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -4537,6 +4761,16 @@ unsafe extern "C" {
         index: ::std::os::raw::c_int,
         alg_kind: *mut dnnl_alg_kind_t::Type,
         src1_desc: *mut const_dnnl_memory_desc_t,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " @returns #dnnl_success on success and a status describing the error\n     otherwise.\n @returns #dnnl_invalid_arguments if @p index does not refer to a binary\n     post-op."]
+    pub fn dnnl_post_ops_get_params_binary_v2(
+        post_ops: const_dnnl_post_ops_t,
+        index: ::std::os::raw::c_int,
+        alg_kind: *mut dnnl_alg_kind_t::Type,
+        src1_desc: *mut const_dnnl_memory_desc_t,
+        src2_desc: *mut const_dnnl_memory_desc_t,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -4601,6 +4835,46 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
+    #[doc = " Creates a memory descriptor for CSR encoding.\n\n @param memory_desc Output memory descriptor.\n @param ndims Number of dimensions\n @param dims Array of dimensions.\n @param data_type Elements data type.\n @param nnz Number of non-zero entries.\n @param indices_dt Data type of indices.\n @param pointers_dt Data type of pointers.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_desc_create_with_csr_encoding(
+        memory_desc: *mut dnnl_memory_desc_t,
+        ndims: ::std::os::raw::c_int,
+        dims: *const dnnl_dim_t,
+        data_type: dnnl_data_type_t::Type,
+        nnz: dnnl_dim_t,
+        indices_dt: dnnl_data_type_t::Type,
+        pointers_dt: dnnl_data_type_t::Type,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Creates a memory descriptor for COO encoding.\n\n The created memory descriptor will describe a memory object that\n contains n+1 buffers for an n-dimensional tensor.\n The buffers have the following meaning and assigned numbers (index):\n  - 0: values\n  - 1: indices for dimension 0\n  - 2: indices for dimension 1 ...\n  - n: indices for dimension n-1\n\n @param memory_desc Output memory descriptor.\n @param ndims Number of dimensions.\n @param dims Array of dimensions.\n @param data_type Elements data type.\n @param nnz Number of non-zero entries.\n @param indices_dt Data type of indices.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_desc_create_with_coo_encoding(
+        memory_desc: *mut dnnl_memory_desc_t,
+        ndims: ::std::os::raw::c_int,
+        dims: *const dnnl_dim_t,
+        data_type: dnnl_data_type_t::Type,
+        nnz: dnnl_dim_t,
+        indices_dt: dnnl_data_type_t::Type,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Creates a memory descriptor for packed sparse encoding.\n\n The created memory descriptor cannot be used to create a memory\n object. It can only be used to create a primitive descriptor to\n query the actual memory descriptor (similar to the format tag\n `any`).\n\n @warning\n     The meaning and content of the handles of the memory object that\n     is created using the queried memory descriptor are unspecified\n     therefore using the content is an undefined behavior.\n\n @param memory_desc Output memory descriptor.\n @param ndims Number of dimensions\n @param dims Array of dimensions.\n @param data_type Elements data type.\n @param nnz Number of non-zero entries.\n @returns #dnnl_success on success and a status describing the error\n     otherwise.\n @sa @ref dev_guide_sparsity"]
+    pub fn dnnl_memory_desc_create_with_packed_encoding(
+        memory_desc: *mut dnnl_memory_desc_t,
+        ndims: ::std::os::raw::c_int,
+        dims: *const dnnl_dim_t,
+        data_type: dnnl_data_type_t::Type,
+        nnz: dnnl_dim_t,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Creates a memory descriptor for a scalar value that resides on the host.\n\n @param memory_desc Output memory descriptor.\n @param data_type Elements data type.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_desc_create_host_scalar(
+        memory_desc: *mut dnnl_memory_desc_t,
+        data_type: dnnl_data_type_t::Type,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
     #[doc = " @param memory_desc Output memory descriptor.\n @param parent_memory_desc An existing memory descriptor.\n @param dims Sizes of the region.\n @param offsets Offsets to the region from the encompassing\n     memory object in each dimension\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_memory_desc_create_submemory(
         memory_desc: *mut dnnl_memory_desc_t,
@@ -4635,6 +4909,15 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
+    #[doc = " Queries a memory descriptor for various pieces of information. This version\n support additional queries #dnnl_query_sparse_encoding, #dnnl_query_nnz_s64\n #dnnl_query_num_handles_s32 and #dnnl_query_data_type for a particular\n buffer.\n\n The following information can be queried:\n  - Number of dimensions (#dnnl_query_ndims_s32)\n  - Dimensions (#dnnl_query_dims) in the following order:\n    - CNN data tensors: mini-batch, channel, spatial\n      (<code>{N, C, [[D,] H,] W}</code>)\n    - CNN weight tensors: group (optional), output channel, input channel,\n      spatial (<code>{[G,] O, I, [[D,] H,] W}</code>)\n    - RNN data tensors: time, mini-batch, channels (<code>{T, N, C}</code>)\n      or layers, directions, states, mini-batch, channels\n      (<code>{L, D, S, N, C}</code>)\n    - RNN weight tensor: layers, directions, input channel, gates, output\n      channels (<code>{L, D, I, G, O}</code>)\n  - Data type of the tensor elements (#dnnl_query_data_type)\n  - Padded dimensions (#dnnl_query_padded_dims) - size of the data including\n    padding in each dimension\n  - Padded offsets (#dnnl_query_padded_offsets) - per-dimension offset from\n    the padding to actual data, the top-level tensor with offsets applied\n    must lie within the padding area.\n  - Submemory offset (#dnnl_query_submemory_offset_s64) - offset from memory\n    origin to the current block, non-zero only in a description of a memory\n    sub-block.\n  - Format kind (#dnnl_query_format_kind) - memory format kind\n\n @note\n    The order of dimensions does not depend on the memory format, so\n    whether the data is laid out in #dnnl_nchw or #dnnl_nhwc\n    the dims for 4D CN data tensor would be <code>{N, C, H, W}</code>.\n\n The following queries are applicable only to format kind #dnnl_blocked.\n  - Strides (#dnnl_query_strides) between the outermost blocks or in case\n    of plain (non-blocked) formats the strides between dimensions\n  - Number of innermost blocks (#dnnl_query_inner_nblks_s32), e.g.\n    `{4, 16, 4}` in case of `OIhw_4i16o4i`\n  - Size of the innermost blocks (#dnnl_query_inner_blks), e.g. 3 in case\n    of `OIhw_4i16o4i_`\n  - Logical indices of the blocks (#dnnl_query_inner_idxs), e.g. `{1, 0, 1}`\n    in case of `4i16o4i`, because `i` is the 1st dim and `o` is the 0st dim\n\n @param memory_desc Memory descriptor.\n @param what Parameter to query.\n @param index Index of the parameter to query for. It is mostly used with\n     #dnnl_query_data_type to specify which data type is being queried.\n     The main data type (data type of values) has always index 0. For other\n     indices please refer to the API for creating a memory descriptor for\n     sparse encoding.\n @param result Output result. The type depends on the query. For example,\n     it must be a @c dnnl_dims_t** if querying for a strides.\n @returns #dnnl_success on success and a status describing the error\n     otherwise.\n @sa @ref dev_guide_sparsity"]
+    pub fn dnnl_memory_desc_query_v2(
+        memory_desc: const_dnnl_memory_desc_t,
+        what: dnnl_query_t::Type,
+        index: ::std::os::raw::c_int,
+        result: *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
     #[doc = " Compares two memory descriptors.\n\n Use this function to identify whether a reorder is required between the\n two memories\n\n @param lhs Left-hand side of the comparison.\n @param rhs Right-hand side of the comparison.\n @returns 1 if the descriptors are the same.\n @returns 0 if the descriptors are different."]
     pub fn dnnl_memory_desc_equal(
         lhs: const_dnnl_memory_desc_t,
@@ -4644,6 +4927,13 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Returns the size of a memory descriptor.\n\n @param memory_desc Memory descriptor.\n @returns The number of bytes required for memory described by a memory\n     descriptor."]
     pub fn dnnl_memory_desc_get_size(memory_desc: const_dnnl_memory_desc_t) -> usize;
+}
+unsafe extern "C" {
+    #[doc = " Returns the size of the data that corresponds to the given index.\n\n @param memory_desc Memory descriptor.\n @param index Index of the buffer.\n\n @returns The number of bytes required for the requested data."]
+    pub fn dnnl_memory_desc_get_size_v2(
+        memory_desc: const_dnnl_memory_desc_t,
+        index: ::std::os::raw::c_int,
+    ) -> usize;
 }
 unsafe extern "C" {
     #[doc = " Returns the size of data type.\n\n @param data_type Data type.\n @returns The number of bytes occupied by data type."]
@@ -4656,6 +4946,24 @@ unsafe extern "C" {
         memory_desc: const_dnnl_memory_desc_t,
         engine: dnnl_engine_t,
         handle: *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Creates a memory object with multiple handles.\n\n @param memory Output memory object.\n @param memory_desc Memory descriptor.\n @param engine Engine to use.\n @param nhandles Number of handles.\n @param handles Handles of the memory buffers to use as underlying storages.\n     For each element of the @p handles array the following applies:\n     - A pointer to the user-allocated buffer. In this case the library\n       doesn't own the buffer.\n     - The DNNL_MEMORY_ALLOCATE special value. Instructs the library to\n       allocate the buffer for the memory object. In this case the library\n       owns the buffer.\n     - DNNL_MEMORY_NONE Instructs the library to skip allocation of the\n       memory buffer.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_create_v2(
+        memory: *mut dnnl_memory_t,
+        memory_desc: const_dnnl_memory_desc_t,
+        engine: dnnl_engine_t,
+        nhandles: ::std::os::raw::c_int,
+        handles: *mut *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Creates a memory object for a scalar value located on the host.\n\n @note The scalar value is copied from the provided pointer into the newly\n     allocated memory storage, so the user does not need to manage the\n     lifetime of the original scalar data.\n\n @param memory Output host-side scalar memory object.\n @param memory_desc Memory descriptor describing a scalar value residing on the host.\n @param scalar_ptr Pointer to the scalar value to be copied into the memory\n     object. This should be a host pointer to the scalar data.\n @returns #dnnl_success on success; otherwise, returns a status code\n     describing the error."]
+    pub fn dnnl_memory_create_host_scalar(
+        memory: *mut dnnl_memory_t,
+        memory_desc: const_dnnl_memory_desc_t,
+        scalar_ptr: *mut ::std::os::raw::c_void,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -4680,10 +4988,26 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
+    #[doc = " Maps a memory object and returns a host-side pointer to a memory buffer\n with a copy of its contents. The memory buffer corresponds to the given\n index.\n\n Mapping enables explicit direct access to memory contents for the engines\n that do not support it implicitly.\n\n Mapping is an exclusive operation - a memory object cannot be used in\n other operations until this memory object is unmapped.\n\n @note\n     Any primitives working with @p memory should be completed before\n     the memory is mapped. Use dnnl_stream_wait to synchronize the\n     corresponding execution stream.\n\n @note\n     The dnnl_memory_map_data() and dnnl_memory_unmap_data() functions are\n     mainly provided for debug and testing purposes, and their performance\n     may be suboptimal.\n\n @param memory Memory object.\n @param mapped_ptr Output pointer to the mapped buffer.\n @param index Index of the buffer.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_map_data_v2(
+        memory: const_dnnl_memory_t,
+        mapped_ptr: *mut *mut ::std::os::raw::c_void,
+        index: ::std::os::raw::c_int,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
     #[doc = " Unmaps a memory object and writes back any changes made to the previously\n mapped memory buffer. The pointer to the mapped buffer must be obtained\n via the dnnl_memory_map_data() call.\n\n @note\n     The dnnl_memory_map_data() and dnnl_memory_unmap_data() functions are\n     mainly provided for debug and testing purposes, and their performance\n     may be suboptimal.\n\n @param memory Memory object.\n @param mapped_ptr Pointer to the mapped buffer that must have been\n     obtained using the dnnl_memory_map_data() function.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_memory_unmap_data(
         memory: const_dnnl_memory_t,
         mapped_ptr: *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Unmaps a memory object and writes back any changes made to the previously\n mapped memory buffer. The pointer to the mapped buffer must be obtained\n via the dnnl_memory_map_data() call. The buffer corresponds to the given\n index.\n\n @note\n     The dnnl_memory_map_data() and dnnl_memory_unmap_data() functions are\n     mainly provided for debug and testing purposes, and their performance\n     may be suboptimal.\n\n @param memory Memory object.\n @param mapped_ptr Pointer to the mapped buffer that must have been\n     obtained using the dnnl_memory_map_data() function.\n @param index Index of the buffer.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_unmap_data_v2(
+        memory: const_dnnl_memory_t,
+        mapped_ptr: *mut ::std::os::raw::c_void,
+        index: ::std::os::raw::c_int,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -4698,6 +5022,36 @@ unsafe extern "C" {
     pub fn dnnl_memory_set_data_handle(
         memory: dnnl_memory_t,
         handle: *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Returns an underlying memory buffer that corresponds to the given index.\n\n @param memory Memory object.\n @param handle Data handle. For the CPU engine or when USM is used, the\n     memory buffer is a pointer to the actual data. For OpenCL it is a\n     `cl_mem`.\n @param index Index of the buffer.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_get_data_handle_v2(
+        memory: const_dnnl_memory_t,
+        handle: *mut *mut ::std::os::raw::c_void,
+        index: ::std::os::raw::c_int,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Sets an underlying memory buffer that corresponds to the given index.\n\n @param memory Memory object.\n @param handle Data handle. For the CPU engine or when USM is used, the\n     memory buffer is a pointer to the actual data. For OpenCL it is a\n     `cl_mem`.\n @param index Index of the buffer.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_set_data_handle_v2(
+        memory: dnnl_memory_t,
+        handle: *mut ::std::os::raw::c_void,
+        index: ::std::os::raw::c_int,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Returns the value stored in a scalar memory object as a host pointer.\n\n @param memory Host-side scalar memory object.\n @param value Output pointer to the scalar value. The type of the value\n     depends on the data type of the memory object.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_get_host_scalar_value(
+        memory: const_dnnl_memory_t,
+        value: *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Sets the value of a scalar memory object from a host pointer.\n\n @note The value would be copied from the provided pointer into the\n     memory object, so the user does not need to manage the lifetime of the\n     original scalar data.\n\n @param memory Host-side scalar memory object.\n @param value Pointer to the scalar value to be copied into the\n     memory object. The type of the value must match the data type of the\n     memory object.\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    pub fn dnnl_memory_set_host_scalar_value(
+        memory: dnnl_memory_t,
+        value: *const ::std::os::raw::c_void,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -5583,7 +5937,7 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
-    #[doc = " Creates a primitive descriptor for a reduction primitive.\n\n @note\n     Destination memory descriptor is allowed to be initialized with\n     #dnnl_format_tag_any or with format_kind set to #dnnl_format_kind_any.\n\n @param primitive_desc Output primitive descriptor.\n @param engine Engine to use.\n @param alg_kind reduction algorithm kind. Possible values:\n     #dnnl_reduction_max, #dnnl_reduction_min, #dnnl_reduction_sum,\n     #dnnl_reduction_mul, #dnnl_reduction_mean, #dnnl_reduction_norm_lp_max,\n     #dnnl_reduction_norm_lp_sum, #dnnl_reduction_norm_lp_power_p_max,\n     #dnnl_reduction_norm_lp_power_p_sum.\n @param p Algorithm specific parameter.\n @param eps Algorithm specific parameter.\n @param src_desc Source memory descriptor.\n @param dst_desc Destination memory descriptor.\n @param attr Primitive attributes (can be NULL).\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
+    #[doc = " Creates a primitive descriptor for a reduction primitive.\n\n @note\n     Destination memory descriptor is allowed to be initialized with\n     #dnnl_format_tag_any or with format_kind set to #dnnl_format_kind_any.\n\n @param primitive_desc Output primitive descriptor.\n @param engine Engine to use.\n @param alg_kind reduction algorithm kind. Possible values:\n     #dnnl_reduction_max, #dnnl_reduction_min, #dnnl_reduction_sum,\n     #dnnl_reduction_mul, #dnnl_reduction_mean, #dnnl_reduction_norm_lp_max,\n     #dnnl_reduction_norm_lp_sum, #dnnl_reduction_norm_lp_power_p_max,\n     #dnnl_reduction_norm_lp_power_p_sum.\n @param p Algorithm specific parameter. For Lp-norm algorithms, must be a\n     finite value >= 1.0.\n @param eps Algorithm specific parameter.\n @param src_desc Source memory descriptor.\n @param dst_desc Destination memory descriptor.\n @param attr Primitive attributes (can be NULL).\n @returns #dnnl_success on success and a status describing the error\n     otherwise."]
     pub fn dnnl_reduction_primitive_desc_create(
         primitive_desc: *mut dnnl_primitive_desc_t,
         engine: dnnl_engine_t,
@@ -5622,7 +5976,7 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
-    #[doc = " Sets the maximal ISA the library can dispatch to on the CPU. See\n #dnnl_cpu_isa_t and #dnnl::cpu_isa for the list of the values accepted by\n the C and C++ API functions respectively.\n\n This function has effect only once, and returns an error on subsequent\n calls. It should also be invoked before any other oneDNN API call, otherwise\n it may return an error.\n\n This function overrides the DNNL_MAX_CPU_ISA environment variable. The\n environment variable can be set to the desired maximal ISA name in upper\n case and with dnnl_cpu_isa prefix removed. For example:\n `DNNL_MAX_CPU_ISA=AVX2`.\n\n @note\n     The ISAs are only partially ordered:\n         - SSE41 < AVX < AVX2 < AVX2_VNNI < AVX2_VNNI_2,\n         - AVX2 < AVX512_CORE < AVX512_CORE_VNNI < AVX512_CORE_BF16\n           < AVX10_1_512 < AVX10_1_512_AMX < AVX10_1_512_AMX_FP16,\n         - AVX2_VNNI < AVX10_1_512.\n     Aliases:\n         - AVX512_CORE_FP16 = AVX10_1_512\n         - AVX512_CORE_AMX = AVX10_1_512_AMX\n         - AVX512_CORE_AMX_FP16 = AVX10_1_512_AMX_FP16\n\n @sa @ref dev_guide_cpu_dispatcher_control for more details\n\n @param isa Maximal ISA the library should dispatch to. Pass\n     #dnnl_cpu_isa_default/#dnnl::cpu_isa::isa_default to remove ISA restrictions\n     (except for ISAs with initial support in the library).\n @returns #dnnl_success/#dnnl::status::success on success and a\n     #dnnl_invalid_arguments/#dnnl::status::invalid_arguments if the @p isa\n     parameter is invalid or the ISA cannot be changed at this time.\n @returns #dnnl_unimplemented/#dnnl::status::unimplemented if the feature\n     was disabled at build time (see @ref dev_guide_build_options for more\n     details)."]
+    #[doc = " Sets the maximal ISA the library can dispatch to on the CPU. See\n #dnnl_cpu_isa_t and #dnnl::cpu_isa for the list of the values accepted by\n the C and C++ API functions respectively.\n\n This function has effect only once, and returns an error on subsequent\n calls. It should also be invoked before any other oneDNN API call, otherwise\n it may return an error.\n\n This function overrides the DNNL_MAX_CPU_ISA environment variable. The\n environment variable can be set to the desired maximal ISA name in upper\n case and with dnnl_cpu_isa prefix removed. For example:\n `DNNL_MAX_CPU_ISA=AVX2`.\n\n @note\n     The ISAs are only partially ordered:\n         - SSE41 < AVX < AVX2 < AVX2_VNNI < AVX2_VNNI_2,\n         - AVX2 < AVX512_CORE < AVX512_CORE_VNNI < AVX512_CORE_BF16\n           < AVX10_1_512 < AVX10_2,\n         - AVX10_1_512 < AVX10_1_512_AMX < AVX10_1_512_AMX_FP16\n           < AVX10_2_AMX_2,\n         - AVX2_VNNI < AVX10_1_512,\n         - AVX10_2 < AVX10_2_AMX_2\n\n     Aliases:\n         - AVX512_CORE_FP16 = AVX10_1_512\n         - AVX512_CORE_AMX = AVX10_1_512_AMX\n         - AVX512_CORE_AMX_FP16 = AVX10_1_512_AMX_FP16\n         - AVX10_2_512 = AVX10_2\n         - AVX10_2_512_AMX_2 = AVX10_2_AMX_2\n\n @sa @ref dev_guide_cpu_dispatcher_control for more details\n\n @param isa Maximal ISA the library should dispatch to. Pass\n     #dnnl_cpu_isa_default/#dnnl::cpu_isa::isa_default to remove ISA restrictions\n     (except for ISAs with initial support in the library).\n @returns #dnnl_success/#dnnl::status::success on success and a\n     #dnnl_invalid_arguments/#dnnl::status::invalid_arguments if the @p isa\n     parameter is invalid or the ISA cannot be changed at this time.\n @returns #dnnl_unimplemented/#dnnl::status::unimplemented if the feature\n     was disabled at build time (see @ref dev_guide_build_options for more\n     details)."]
     pub fn dnnl_set_max_cpu_isa(isa: dnnl_cpu_isa_t::Type) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -5714,12 +6068,14 @@ pub mod dnnl_graph_layout_type_t {
 pub mod dnnl_graph_tensor_property_t {
     #[doc = " Logical tensor property"]
     pub type Type = ::std::os::raw::c_uint;
-    #[doc = " Undefined tensor property"]
+    #[doc = " Default tensor property. It has the same effect as `variable`.\n TODO(lvtao): remove `undef` and make `variable` the default property\n type in a future release."]
     pub const dnnl_graph_tensor_property_undef: Type = 0;
     #[doc = " Variable means the tensor may be changed during computation or between\n different iterations."]
     pub const dnnl_graph_tensor_property_variable: Type = 1;
     #[doc = " Constant means the tensor will keep unchanged during computation and\n between different iterations. It's useful for the library to apply\n optimizations for constant tensors or cache constant tensors inside the\n library. For example, constant weight tensors in inference scenarios."]
     pub const dnnl_graph_tensor_property_constant: Type = 2;
+    #[doc = " Host scalar means the tensor will be a 0-D scalar tensor on host.\n It should be used with a CPU engine when creating the tensor."]
+    pub const dnnl_graph_tensor_property_host_scalar: Type = 3;
 }
 #[doc = " Logical tensor. It is based on an ID, a number of dimensions, dimensions\n themselves, element data type, tensor property and tensor memory layout."]
 #[repr(C)]
@@ -5807,6 +6163,16 @@ pub struct dnnl_graph_graph {
 pub type dnnl_graph_graph_t = *mut dnnl_graph_graph;
 #[doc = " A constant graph handle."]
 pub type const_dnnl_graph_graph_t = *const dnnl_graph_graph;
+pub mod dnnl_graph_dump_mode_t {
+    #[doc = " Dump mode bitmask for graph debugging utilities."]
+    pub type Type = ::std::os::raw::c_uint;
+    #[doc = " Disable all graph dumps."]
+    pub const dnnl_graph_dump_mode_none: Type = 0;
+    #[doc = " Dump subgraphs extracted during partitioning."]
+    pub const dnnl_graph_dump_mode_subgraph: Type = 1;
+    #[doc = " Dump the full graph prior to partitioning."]
+    pub const dnnl_graph_dump_mode_graph: Type = 2;
+}
 pub mod dnnl_graph_op_kind_t {
     #[doc = " Kinds of operations"]
     pub type Type = ::std::os::raw::c_uint;
@@ -5896,7 +6262,9 @@ pub mod dnnl_graph_op_kind_t {
     pub const dnnl_graph_op_group_norm: Type = 83;
     pub const dnnl_graph_op_gen_index: Type = 84;
     pub const dnnl_graph_op_greater_equal: Type = 85;
-    pub const dnnl_graph_op_last_symbol: Type = 86;
+    pub const dnnl_graph_op_rms_norm: Type = 86;
+    pub const dnnl_graph_op_dropout: Type = 87;
+    pub const dnnl_graph_op_last_symbol: Type = 88;
 }
 pub mod dnnl_graph_op_attr_t {
     #[doc = " Attributes of operations"]
@@ -5979,7 +6347,7 @@ pub mod dnnl_graph_op_attr_t {
     pub const dnnl_graph_op_attr_coordinate_transformation_mode: Type = 130;
     #[doc = " Specifies a data_format of an op. The value can be \"NCX\" or \"NXC\"."]
     pub const dnnl_graph_op_attr_data_format: Type = 131;
-    #[doc = " Specifies a mode attribute of an op.\n Interpolate: \"nearest\", \"linear\", \"bilinear\", or \"trilinear\".\n SoftMax: \"none\", \"inf_as_zero\"."]
+    #[doc = " Specifies a mode attribute of an op.\n Interpolate: \"nearest\", \"linear\", \"bilinear\", or \"trilinear\".\n SoftMax: \"none\", \"inf_as_zero\".\n GELU/GELUBackward: \"gelu_erf\", \"gelu_tanh\"."]
     pub const dnnl_graph_op_attr_mode: Type = 132;
     #[doc = " Specifies a qtype attribute to an op. The value can be \"per_channel\" or\n \"per_tensor\". The attribute is defined for quantization operations."]
     pub const dnnl_graph_op_attr_qtype: Type = 133;
@@ -5987,6 +6355,8 @@ pub mod dnnl_graph_op_attr_t {
     pub const dnnl_graph_op_attr_rounding_type: Type = 134;
     #[doc = " Specifies a weights_format of an op. The value can be \"OIX\", \"XIO\",\n \"IOX\", or \"XOI\". Different operations may support different values."]
     pub const dnnl_graph_op_attr_weights_format: Type = 135;
+    #[doc = " Specifies an accumulation_mode attribute to an op. The value can be\n \"strict\", \"relaxed\", \"any\", \"f32\", \"s32\", or \"f16\"."]
+    pub const dnnl_graph_op_attr_accumulation_mode: Type = 136;
     #[doc = " Specifies the end of all above exteral attributes for check."]
     pub const dnnl_graph_op_attr_end: Type = 255;
 }
@@ -6134,6 +6504,14 @@ unsafe extern "C" {
         tensor: *mut dnnl_graph_tensor_t,
         logical_tensor: *const dnnl_graph_logical_tensor_t,
         engine: dnnl_engine_t,
+        handle: *mut ::std::os::raw::c_void,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Creates a scalar tensor with logical tensor and scalar data handle.\n\n @param tensor Output scalar tensor.\n @param logical_tensor Description for this tensor.\n @param handle Handle of the memory buffer to use as an underlying storage.\n @returns #dnnl_success on success or a status describing the error\n     otherwise."]
+    pub fn dnnl_graph_tensor_create_scalar(
+        tensor: *mut dnnl_graph_tensor_t,
+        logical_tensor: *const dnnl_graph_logical_tensor_t,
         handle: *mut ::std::os::raw::c_void,
     ) -> dnnl_status_t::Type;
 }
@@ -6352,6 +6730,18 @@ unsafe extern "C" {
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
+    #[doc = " Executes a compiled partition.\n\n @note The user can provide a scratchpad buffer for execution. If not\n provided, the library will allocate an internal scratchpad buffer for the\n execution. For user-provided scratchpad buffer, it should have a size no\n less than the value provided by\n #dnnl_graph_compiled_partition_get_scratchpad_logical_tensor API. The user\n is responsible for the memory management of the user-provided scratchpad\n buffer, including allocation, deallocation, and thread-safety.\n\n @param compiled_partition The handle of target compiled partition.\n @param stream The stream used for execution.\n @param num_inputs The number of input tensors.\n @param inputs A list of input tensors.\n @param num_outputs The number of output tensors.\n @param outputs A non-empty list of output tensors.\n @param scratchpad User-provided scratchpad tensor.\n @returns #dnnl_success on success or a status describing the error otherwise."]
+    pub fn dnnl_graph_compiled_partition_execute_v2(
+        compiled_partition: const_dnnl_graph_compiled_partition_t,
+        stream: dnnl_stream_t,
+        num_inputs: usize,
+        inputs: *mut const_dnnl_graph_tensor_t,
+        num_outputs: usize,
+        outputs: *mut const_dnnl_graph_tensor_t,
+        scratchpad: const_dnnl_graph_tensor_t,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
     #[doc = " Destroys a compiled partition.\n\n @param compiled_partition The compiled partition to be destroyed.\n @returns #dnnl_success on success or a status describing the error\n     otherwise."]
     pub fn dnnl_graph_compiled_partition_destroy(
         compiled_partition: dnnl_graph_compiled_partition_t,
@@ -6371,6 +6761,13 @@ unsafe extern "C" {
         compiled_partition: const_dnnl_graph_compiled_partition_t,
         num_inplace_pairs: *mut usize,
         inplace_pairs: *mut *const dnnl_graph_inplace_pair_t,
+    ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Queries the scratchpad logical tensor from a compiled partition. The\n scratchpad logical tensor describes the required scratchpad buffer for\n execution. The data type is u8 and the layout is strided with a single\n dimension equal to the scratchpad size in bytes. If no scratchpad is needed,\n the logical tensor will have a zero size dimension.\n\n @param compiled_partition The handle of target compiled_partition.\n @param lt The output logical tensor describing the scratchpad.\n @returns #dnnl_success on success or a status describing the error\n     otherwise."]
+    pub fn dnnl_graph_compiled_partition_get_scratchpad_logical_tensor(
+        compiled_partition: const_dnnl_graph_compiled_partition_t,
+        lt: *mut dnnl_graph_logical_tensor_t,
     ) -> dnnl_status_t::Type;
 }
 unsafe extern "C" {
@@ -6482,4 +6879,8 @@ unsafe extern "C" {
         eng_kind: dnnl_engine_kind_t::Type,
         size: *mut usize,
     ) -> dnnl_status_t::Type;
+}
+unsafe extern "C" {
+    #[doc = " Configures graph dump modes at runtime.\n\n @note\n     Enabling graph dump affects performance.\n     This setting overrides the ONEDNN_GRAPH_DUMP environment variable.\n\n @param modes Bitmask composed of values from #dnnl_graph_dump_mode_t.\n     Accepted values:\n      - #dnnl_graph_dump_mode_graph: dump the full graph prior to\n        partitioning.\n      - #dnnl_graph_dump_mode_subgraph: dump each partitioned subgraph.\n      - #dnnl_graph_dump_mode_none: disable all graph dumping.\n\n     Bitmask combinations using bitwise operators are supported. For\n     instance, `graph | subgraph` enables both modes, `none | graph`\n     behaves like `graph`, and `none & graph` behaves like `none`.\n @returns #dnnl_invalid_arguments if the\n     @p modes value contains unsupported bits or graph dump is disabled,\n     and #dnnl_success on success."]
+    pub fn dnnl_graph_set_dump_mode(modes: dnnl_graph_dump_mode_t::Type) -> dnnl_status_t::Type;
 }
