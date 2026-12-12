@@ -32,7 +32,7 @@ fn main() {
                 .blocklist_type("dnnl_engine_t|dnnl_engine|dnnl_status_t|dnnl_memory|dnnl_memory_t|dnnl_primitive|const_dnnl_primitive_t|dnnl_exec_arg_t|dnnl_memory_desc|const_dnnl_memory_desc_t|dnnl_stream|dnnl_stream_t|const_dnnl_memory_t")
                 .generate_comments(true)
                 .clang_arg("-fretain-comments-from-system-headers")
-                .clang_arg("-I/opt/intel/oneapi/compiler/latest/include/sycl")
+                .clang_args(opencl_include_dir().map(|dir| format!("-I{}", dir.display())))
                 .generate()
                 .unwrap();
 
@@ -53,7 +53,6 @@ fn main() {
                 .generate_comments(true)
                 .raw_line("use crate::*;")
                 .clang_arg("-fretain-comments-from-system-headers")
-                .clang_arg("-I/opt/intel/oneapi/compiler/latest/include/sycl")
                 .generate()
                 .unwrap();
 
@@ -70,6 +69,22 @@ fn main() {
     }
 
     println!("cargo:rustc-link-lib=dnnl");
+}
+
+/// The directory that holds `CL/cl.h` in the oneAPI compiler named by
+/// `CMPLR_ROOT` (set by `setvars.sh`), or in `/opt/intel/oneapi/compiler/latest`.
+/// Older compilers keep the OpenCL headers in `include/sycl/CL`; 2026.2 has
+/// them in `include/CL`. `None` leaves clang to search its default paths,
+/// such as `/usr/include` for the system OpenCL headers.
+fn opencl_include_dir() -> Option<PathBuf> {
+    println!("cargo:rerun-if-env-changed=CMPLR_ROOT");
+    let root = env::var_os("CMPLR_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/opt/intel/oneapi/compiler/latest"));
+    ["include", "include/sycl"]
+        .into_iter()
+        .map(|dir| root.join(dir))
+        .find(|dir| dir.join("CL/cl.h").is_file())
 }
 
 /// With the `bindings` feature, warns when the oneDNN that pkg-config finds is
